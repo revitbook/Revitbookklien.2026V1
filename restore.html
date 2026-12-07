@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Restore Data — RevitBook</title>
+<link rel="icon" type="image/png" href="logo.png">
+<style>
+:root{
+  color-scheme:light;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --text:#1d1d1f;--muted:#6e6e73;--accent:#0a7aff;--green:#1fa23c;--orange:#e0840a;--red:#e0372c;
+  --card:rgba(255,255,255,.88);--line:rgba(0,0,0,.1);--bar:rgba(255,255,255,.6);--track:rgba(120,120,128,.16);
+  --wall:linear-gradient(135deg,#9cbcff 0%,#c4b0fb 40%,#f9c4de 72%,#fde3bd 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden}
+body{font-family:var(--font);color:var(--text);background:var(--wall) fixed;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+[hidden]{display:none!important}
+
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:8px 20px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--bar);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-bottom:.5px solid var(--line);view-transition-name:pt-nav}
+.logo{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#5ac8fa,#0a84ff);box-shadow:0 3px 8px rgba(10,132,255,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.logo svg{width:20px;height:20px}
+.nm b{display:block;font-size:14px;letter-spacing:-.01em;line-height:1.2}.nm small{display:block;font-size:11px;color:var(--muted)}
+.sp{flex:1}
+.acct{display:flex;align-items:center;gap:10px;padding:4px 6px 4px 12px;border-radius:99px;background:var(--track);min-width:0}
+.acct div{text-align:right;line-height:1.2;min-width:0}
+.acct b{display:block;font-size:13px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acct small{font-size:11px;color:var(--muted)}
+.avatar{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(160deg,#4da3ff,#7c3aed);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+.wrap{padding:22px min(150px,12vw)}
+h1{font-size:26px;letter-spacing:-.02em;line-height:1.2}
+.lead{color:var(--muted);font-size:14px;margin:4px 0 18px}
+.panel{background:var(--card);border-radius:18px;box-shadow:0 0 0 .5px var(--line);overflow:hidden;margin-bottom:16px}
+
+.drop{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:34px 20px;margin:16px;border-radius:16px;border:2px dashed rgba(10,122,255,.45);background:rgba(10,122,255,.06);cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.on{background:rgba(10,122,255,.13);border-color:var(--accent)}
+.drop svg{width:38px;height:38px;color:var(--accent)}
+.drop b{font-size:16px}.drop span{font-size:13px;color:var(--muted)}
+.fname{font-size:13px;font-weight:600;padding:0 16px 14px;overflow-wrap:anywhere}
+
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px}
+.sum div{background:rgba(120,120,128,.08);border-radius:14px;padding:12px 14px}
+.sum small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.sum b{display:block;font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.msg{margin:0 16px 14px;padding:10px 14px;border-radius:12px;font-size:13px}
+.msg.ok{background:rgba(31,162,60,.14);color:#18802f}.msg.err{background:rgba(224,55,44,.13);color:#b72a20}.msg.warn{background:rgba(224,132,10,.15);color:#a85f00}.msg.info{background:rgba(10,122,255,.1);color:#0a5fc4}
+.msg code{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace}
+
+.opt{display:flex;gap:10px;align-items:flex-start;margin:0 16px 14px;font-size:13.5px}
+.opt input{margin-top:3px;width:18px;height:18px;flex:none}
+.opt small{display:block;color:var(--muted);font-size:12px}
+.act{display:flex;justify-content:flex-end;gap:10px;padding:0 16px 16px;flex-wrap:wrap}
+.btn{font-size:14px;font-weight:600;padding:9px 18px;min-height:42px;border-radius:10px;background:var(--track);transition:background-color .18s,color .18s,transform .12s}
+.btn:hover{background:rgba(10,122,255,.16);color:var(--accent)}.btn:active{transform:scale(.97)}
+.btn.blue{background:var(--accent);color:#fff}.btn.blue:hover{background:#0062d6;color:#fff}
+.btn:disabled,.btn:disabled:hover{opacity:.55;cursor:not-allowed;transform:none}
+.btn.blue:disabled,.btn.blue:disabled:hover{background:var(--accent);color:#fff}
+
+.prog{padding:0 16px 16px}
+.pbar{height:12px;border-radius:99px;background:var(--track);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#4da3ff,#0a5fe0);transition:width .25s}
+.pmsg{font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}
+
+.tw{overflow-x:auto;padding:0 8px 8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 12px;text-align:left;border-bottom:.5px solid var(--line)}
+th{font-size:12px;color:var(--muted);font-weight:700;background:rgba(120,120,128,.08)}
+.r{text-align:right;font-variant-numeric:tabular-nums}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:rgba(120,120,128,.16);color:#555}
+.st.ok{background:rgba(31,162,60,.15);color:#18802f}.st.gagal{background:rgba(224,55,44,.15);color:#b72a20}.st.ant{background:rgba(10,122,255,.14);color:#0a5fc4}
+.inote{font-size:12px;color:var(--muted);padding:0 4px}
+
+.dock{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:center;padding:0 12px;pointer-events:none;view-transition-name:pt-dock}
+.dock nav{--text:#f5f5f7;--track:rgba(255,255,255,.16);color:var(--text);display:flex;justify-content:center;gap:6px;padding:8px 12px;max-width:100%;pointer-events:auto;background:rgba(24,24,30,.9);backdrop-filter:saturate(160%) blur(20px);-webkit-backdrop-filter:saturate(160%) blur(20px);border:.5px solid rgba(255,255,255,.16);border-radius:32px;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)}
+.d{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:92px;max-width:104px;padding:8px 6px;border-radius:16px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;transition:background .15s,transform .15s}
+.d:hover{background:var(--track);transform:translateY(-3px)}
+.d .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.35)}
+.d .ic svg{width:21px;height:21px}
+@view-transition{navigation:auto}
+@media(max-width:720px){.wrap{padding:18px 14px}.sum{grid-template-columns:1fr}.d{min-width:70px;max-width:none;font-size:11px}}
+@media(max-width:520px){.acct div{display:none}.acct{padding:3px}.nav{padding-left:12px;padding-right:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.5M3 4v5h5"/></svg></span>
+  <span class="nm"><b>Restore Data</b><small>Kembalikan data dari file ZIP backup</small></span>
+  <span class="sp"></span>
+  <div class="acct" aria-label="Akun masuk">
+    <div><b id="acName">Kepala Sekolah</b><small id="acRole">Kepala Sekolah</small></div>
+    <span class="avatar" id="acAva">KS</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Restore Data</h1>
+  <p class="lead">Upload file ZIP hasil tombol Backup. Data langsung diimport ke Supabase tanpa perlu diekstrak lebih dulu.</p>
+
+  <section class="panel" aria-label="Upload file backup">
+    <label class="drop" id="drop" for="fz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+      <b>Pilih atau tarik file ZIP backup ke sini</b>
+      <span>Contoh: backup-revitbook-2026-12-02_0930.zip</span>
+    </label>
+    <input type="file" id="fz" accept=".zip,application/zip" hidden>
+    <div class="fname" id="fn" hidden></div>
+    <div class="msg err" id="er" hidden role="alert"></div>
+  </section>
+
+  <section class="panel" id="pv" hidden aria-label="Isi file backup">
+    <div class="sum">
+      <div><small>Tabel di dalam ZIP</small><b id="sT">0</b></div>
+      <div><small>Total baris</small><b id="sB">0</b></div>
+      <div><small>Dibuat</small><b id="sD" style="font-size:15px">—</b></div>
+    </div>
+    <div class="msg info" id="mi" hidden></div>
+    <div class="tw"><table aria-label="Isi ZIP">
+      <thead><tr><th>Tabel</th><th class="r">Baris</th><th id="thS">Status</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <div class="prog" id="prog" hidden>
+      <div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pb"><i id="pf"></i></div>
+      <div class="pmsg" id="pm" role="status" aria-live="polite"></div>
+    </div>
+    <div class="msg" id="mm" hidden></div>
+    <label class="opt" id="optW"><input type="checkbox" id="ganti"><span><b>Ganti total</b> (kosongkan dulu data lama pada tabel yang ada di ZIP)<small>Tanpa centang, data dari ZIP digabung: baris dengan id yang sama ditimpa, baris lain dibiarkan. Identitas Program dan akun login tidak pernah dikosongkan.</small></span></label>
+    <div class="act"><button class="btn" type="button" id="batal">Ganti File</button><button class="btn blue" type="button" id="go">Mulai Restore</button></div>
+  </section>
+  <p class="inote">Hanya isi tabel yang dipulihkan. File di Storage (logo, foto, berkas) tidak ada di dalam ZIP, dan kunci Google Authenticator (admin_totp) tidak ikut di-backup.</p>
+</main>
+
+<div class="dock">
+  <nav aria-label="Menu halaman">
+    <a class="d" href="adminutama.html"><span class="ic" style="background:linear-gradient(160deg,#4da3ff,#0a5fe0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></span>Beranda</a>
+  </nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="config.js"></script>
+<script src="navbar-sekolah.js"></script>
+<script src="navbar-kepsek.js"></script>
+<script src="backup-semua.js"></script>
+<script src="restore-semua.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},paket=null,busy=false;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function nf(n){return Number(n||0).toLocaleString('id-ID')}
+  function bar(p){var v=Math.max(0,Math.min(100,p));$('pf').style.width=v+'%';$('pb').setAttribute('aria-valuenow',Math.round(v))}
+  function galat(t){var e=$('er');e.textContent=t;e.hidden=!t}
+
+  function gambarAwal(){
+    $('tb').innerHTML=paket.tabel.map(function(t){return '<tr><td>'+esc(t.nama)+'</td><td class="r">'+nf(t.rows.length)+'</td><td><span class="st">Siap</span></td></tr>'}).join('')}
+  function tampil(){
+    $('pv').hidden=false;
+    $('sT').textContent=paket.tabel.length;$('sB').textContent=nf(paket.total);
+    var d=paket.manifest&&paket.manifest.dibuat?new Date(paket.manifest.dibuat):null;
+    $('sD').textContent=d&&!isNaN(d)?d.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'—';
+    var mi=$('mi'),txt=[];
+    if(paket.rusak.length)txt.push('File JSON rusak dan dilewati: '+paket.rusak.join(', ')+'.');
+    if(!paket.manifest)txt.push('manifest.json tidak ditemukan. Tidak masalah, data tetap bisa dipulihkan.');
+    mi.hidden=!txt.length;mi.textContent=txt.join(' ');
+    $('mm').hidden=true;$('prog').hidden=true;$('ganti').checked=false;
+    $('go').disabled=false;$('go').textContent='Mulai Restore';$('batal').disabled=false;$('optW').hidden=false;
+    gambarAwal()}
+
+  async function muatFile(f){
+    galat('');$('pv').hidden=true;paket=null;
+    if(!f)return;
+    $('fn').hidden=false;$('fn').textContent='File: '+f.name+' ('+Math.max(1,Math.round(f.size/1024)).toLocaleString('id-ID')+' KB)';
+    try{paket=await RestoreSemua.baca(f);tampil()}
+    catch(e){galat(e.message||String(e));$('fn').hidden=true}}
+
+  $('fz').addEventListener('change',function(){muatFile(this.files[0]);this.value=''});
+  var dz=$('drop');
+  ['dragenter','dragover'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add('on')})});
+  ['dragleave','drop'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove('on')})});
+  dz.addEventListener('drop',function(e){if(busy)return;var f=e.dataTransfer&&e.dataTransfer.files[0];if(f)muatFile(f)});
+  $('batal').addEventListener('click',function(){if(busy)return;paket=null;$('pv').hidden=true;$('fn').hidden=true;galat('')});
+
+  var baris={};
+  function gambar(){
+    $('tb').innerHTML=paket.tabel.map(function(t){
+      var b=baris[t.nama],cls='',txt='Siap';
+      if(b){if(b.ant){cls='ant';txt='Memulihkan…'}
+        else if(b.status==='ok'){cls='ok';txt='Dipulihkan ('+nf(b.masuk)+')'}
+        else if(b.status==='gagal'){cls='gagal';txt='Gagal: '+b.pesan}
+        else{txt='Dilewati'}}
+      return '<tr><td>'+esc(t.nama)+'</td><td class="r">'+nf(t.rows.length)+'</td><td><span class="st '+cls+'">'+esc(txt)+'</span></td></tr>'}).join('')}
+  function lapor(p){
+    $('pm').textContent=p.pesan||'';
+    if(p.tahap==='ganti')bar(2);
+    if(p.tahap==='impor'){baris[p.tabel]={ant:true};bar(5+p.i/p.n*88);gambar()}
+    if(p.tahap==='selesai-impor'){baris[p.tabel]=p.hasil;bar(5+p.i/p.n*88);gambar()}
+    if(p.tahap==='seq')bar(96)}
+
+  $('go').addEventListener('click',async function(){
+    if(busy||!paket)return;
+    var ganti=$('ganti').checked;
+    var tanya=ganti?'GANTI TOTAL: data lama pada '+paket.tabel.length+' tabel akan dihapus lalu diganti isi ZIP. Lanjutkan?':'Pulihkan '+nf(paket.total)+' baris dari '+paket.tabel.length+' tabel? Baris dengan id yang sama akan ditimpa.';
+    if(!confirm(tanya))return;
+    busy=true;baris={};
+    $('go').disabled=true;$('go').textContent='Sedang memulihkan…';$('batal').disabled=true;$('optW').hidden=true;
+    $('prog').hidden=false;$('mm').hidden=true;bar(0);gambar();
+    try{
+      var r=await RestoreSemua.jalankan(paket,{ganti:ganti},lapor);
+      bar(100);$('pm').textContent='Selesai.';
+      var m=$('mm'),ps=[];m.hidden=false;
+      if(r.butuh_setup){m.className='msg err';ps.push('Sebagian tabel gagal karena kolom id-nya GENERATED ALWAYS. Jalankan file restore-setup.sql sekali di Supabase (SQL Editor), lalu ulangi Restore.')}
+      else if(r.gagal){m.className='msg warn';ps.push(r.gagal+' tabel gagal dipulihkan. Lihat pesan pada tabel di atas.')}
+      else{m.className='msg ok';ps.push(nf(r.total_masuk)+' baris berhasil dipulihkan.')}
+      if(r.sequence==='gagal'&&!r.butuh_setup)ps.push('Penomoran id otomatis belum diselaraskan (fungsi restore_sync_sequences belum ada). Jalankan restore-setup.sql agar data baru tidak bentrok id.');
+      m.textContent=ps.join(' ');
+      $('go').textContent='Restore Lagi';
+    }catch(e){
+      var m2=$('mm');m2.hidden=false;m2.className='msg err';m2.textContent='Restore gagal: '+(e.message||e);$('pm').textContent='';bar(0);
+      $('go').textContent='Coba Lagi';
+    }finally{busy=false;$('go').disabled=false;$('batal').disabled=false;$('optW').hidden=false}
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Penanda Tangan — RevitBook</title>
+<link rel="icon" type="image/png" href="logo.png">
+<script>
+/* Penjaga halaman: hanya untuk Admin Utama yang sudah login lewat index.html.
+   Dinonaktifkan agar halaman contoh ini bisa dibuka langsung; ubah ke true bila login RevitBook sudah tersambung. */
+(function(){
+  var PAKAI_PENJAGA_HALAMAN=false;
+  if(!PAKAI_PENJAGA_HALAMAN)return;
+  var S=null;try{S=JSON.parse(sessionStorage.getItem('simpelpay_session')||'null')}catch(e){}
+  if(!S||S.role==='bendahara'){location.replace('index.html')}
+})();
+</script>
+<style>
+:root{
+  color-scheme:light;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --text:#1d1d1f;--muted:#6e6e73;--accent:#0a7aff;--green:#28c840;--orange:#ff9f0a;--red:#ff453a;--purple:#af52de;
+  --glass:rgba(255,255,255,.72);--card:rgba(255,255,255,.88);--line:rgba(0,0,0,.1);--bar:rgba(255,255,255,.6);--track:rgba(120,120,128,.16);
+  --wall:linear-gradient(135deg,#9cbcff 0%,#c4b0fb 40%,#f9c4de 72%,#fde3bd 100%);
+  --shadow:0 14px 40px rgba(30,30,80,.2),0 0 0 .5px rgba(0,0,0,.14);
+}
+@media not all{:root{--text:#f5f5f7;--muted:#a1a1a6;--accent:#2f8bff;--glass:rgba(40,40,46,.7);--card:rgba(44,44,50,.86);
+  --line:rgba(255,255,255,.12);--bar:rgba(20,20,26,.55);--track:rgba(255,255,255,.14);
+  --wall:linear-gradient(135deg,#1e2a5a 0%,#3b2a6e 40%,#6b2d5c 75%,#7a4a3a 100%);--shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 .5px rgba(255,255,255,.14)}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--text);background:var(--wall) fixed;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+
+/* Navbar */
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:8px 20px;padding-top:calc(8px + env(safe-area-inset-top));
+  background:var(--bar);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-bottom:.5px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;min-width:0}
+.sch-logo{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;overflow:hidden;
+  background:linear-gradient(160deg,#4da3ff,#0a5fe0);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.22)}
+.sch-logo svg{width:20px;height:20px}
+.sch-logo img{width:100%;height:100%;object-fit:contain}
+.sch-name{display:block;min-width:0;line-height:1.2}
+.sch-name b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch-name small{display:block;font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){.sch-name small{display:none}.sch-name b{font-size:13px}}
+.sp{flex:1}
+.acct{display:flex;align-items:center;gap:10px;padding:4px 6px 4px 12px;border-radius:99px;background:var(--track)}
+.acct div{text-align:right;line-height:1.2}
+.acct b{display:block;font-size:13px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acct small{font-size:11px;color:var(--muted)}
+.avatar{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(160deg,#4da3ff,#7c3aed);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+
+/* Layout */
+.wrap{max-width:none;margin:0;padding:22px min(150px,12vw)}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px;margin-bottom:18px}
+h1{font-size:clamp(26px,4.5vw,36px);letter-spacing:-.025em;line-height:1.1}
+.head p{color:var(--muted);font-size:14px;margin-top:4px}
+.stp{display:inline-block;font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px;white-space:nowrap;background:rgba(240,120,10,.15);color:#d9730d}
+.stp.ok{background:rgba(31,162,60,.15);color:#1fa23c}
+.chip{font-size:13px;font-weight:600;padding:6px 14px;border-radius:99px;background:var(--glass);box-shadow:0 0 0 .5px var(--line)}
+.panel{background:var(--glass);backdrop-filter:saturate(180%) blur(30px);-webkit-backdrop-filter:saturate(180%) blur(30px);border-radius:16px;box-shadow:var(--shadow)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.stat{padding:16px}
+.stat .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;margin-bottom:10px}
+.stat .ic svg{width:18px;height:18px}
+.stat small{color:var(--muted);font-size:13px}
+.stat b{display:block;font-size:clamp(20px,2.6vw,26px);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.delta{font-size:12px;font-weight:600}.up{color:#1fa23c}.mid{color:#b86e00}
+@media not all{.up{color:#5be37a}.mid{color:#ffb454}}
+.box{padding:20px}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.ph .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;flex:none}
+.ph .ic svg{width:18px;height:18px}
+.ph h2{font-size:18px;letter-spacing:-.01em;line-height:1.2}
+.tsq{position:relative;margin-bottom:14px}
+.tsq svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none}
+.tsq input{width:100%;font:inherit;font-size:14px;color:var(--text);padding:10px 14px 10px 36px;border-radius:12px;border:.5px solid var(--line);background:var(--card);outline:0}
+.tsq input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,122,255,.2)}
+.ph-pdf{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(160deg,#ff6b5e,#e0261b);flex:none;transition:opacity .15s,transform .15s}
+.ph-pdf svg{width:15px;height:15px}.ph-pdf:hover{opacity:.85}.ph-pdf:active{transform:scale(.96)}.ph-pdf:disabled{opacity:.5;cursor:progress}
+.cnt{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);background:var(--track);padding:3px 10px;border-radius:99px}
+.tw{overflow-x:auto;border-radius:12px;box-shadow:inset 0 0 0 .5px var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:1500px}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:11px 14px;background:rgba(120,120,128,.1);border-bottom:.5px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;border-bottom:.5px solid var(--line);vertical-align:middle}
+tbody tr:hover{background:rgba(10,122,255,.06)}tbody tr:last-child td{border-bottom:0}
+.r{text-align:right}.nw{white-space:nowrap}.num{font-variant-numeric:tabular-nums}
+.uraian{min-width:240px;max-width:320px;color:var(--muted)}
+table.tbl{min-width:1100px}
+.tbl td.state{padding:36px 16px}
+.tbl .ur{min-width:220px;max-width:300px;color:var(--muted)}
+.kode{display:inline-block;font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;padding:3px 9px;border-radius:7px;background:var(--track)}
+.pct{display:inline-block;font-weight:700;color:#0a62d1;background:rgba(10,122,255,.12);padding:3px 11px;border-radius:99px}
+.lihat{font-size:13px;font-weight:600;padding:7px 14px;border-radius:9px;background:var(--accent);color:#fff;white-space:nowrap;transition:background .15s,transform .15s}
+.lihat:hover{background:#0062d6}.lihat:active{transform:scale(.96)}
+.aksi{display:inline-flex;gap:8px;justify-content:flex-end;align-items:center}
+.hapus{font-size:13px;font-weight:600;padding:7px 14px;border-radius:9px;background:rgba(255,69,58,.12);color:var(--red);white-space:nowrap;transition:background .15s,color .15s,transform .15s}
+.hapus:hover{background:var(--red);color:#fff}.hapus:active{transform:scale(.96)}
+.lengkapi{font-size:13px;font-weight:700;padding:7px 14px;border-radius:9px;background:rgba(255,159,10,.16);color:#c26a00;white-space:nowrap;transition:background .15s,color .15s,transform .15s}
+.lengkapi:hover{background:var(--orange);color:#fff}.lengkapi:active{transform:scale(.96)}
+@media (prefers-color-scheme:dark){.lengkapi{color:var(--orange)}.lengkapi:hover{color:#fff}}
+.dl-card{width:min(420px,100%);padding:22px}
+.dl-card h3{font-size:17px;margin-bottom:6px}.dl-card p{color:var(--muted);font-size:14px;margin-bottom:16px;word-break:break-word}.dl-card p b{color:var(--text)}
+.dl-card .row{display:flex;justify-content:flex-end;gap:10px}
+.btn.red{background:var(--red);color:#fff}.btn.red:hover{background:#e0372c}
+.state{padding:36px 16px;text-align:center;color:var(--muted)}
+
+/* Tab bulan + card transaksi */
+.mtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.mtab{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:7px 14px;border-radius:99px;background:var(--track);color:var(--text);white-space:nowrap;transition:background .15s,color .15s,transform .15s}
+.mtab:hover{background:rgba(120,120,128,.28)}.mtab:active{transform:scale(.96)}
+.mtab i{font-style:normal;font-size:11px;font-weight:700;min-width:20px;text-align:center;padding:1px 6px;border-radius:99px;background:rgba(0,0,0,.08)}
+.mtab.empty{opacity:.55}
+.mtab[aria-selected="true"]{background:var(--accent);color:#fff}
+.mtab[aria-selected="true"] i{background:rgba(255,255,255,.28)}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.tcards .state{grid-column:1/-1}
+.tc{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:var(--card);box-shadow:0 0 0 .5px var(--line),0 2px 8px rgba(30,30,80,.07);min-width:0;transition:transform .15s,box-shadow .15s}
+.tc:hover{transform:translateY(-2px);box-shadow:0 0 0 .5px var(--line),0 8px 18px rgba(30,30,80,.14)}
+.tc-h{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tc-h .kode{align-self:flex-start;max-width:100%;font-size:10.5px;padding:2px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-bukti{font-size:12px;font-weight:700;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-ur{font-size:12px;line-height:1.35;color:var(--muted);word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tc-amt{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:auto}
+.tc-tgl{font-size:10.5px;color:var(--muted)}
+.tc-f{display:flex;gap:6px}
+.tc-f button{flex:1;font-size:11.5px;padding:6px 4px;border-radius:8px}
+@media (max-width:520px){.tcards{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.tc{padding:9px}}
+
+/* Sticky footer dock */
+.dock{position:fixed!important;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:center;padding:0 12px;background:none;border:0;box-shadow:none;pointer-events:none;transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform}
+.dock nav{--text:#1d1d1f;--track:rgba(120,120,128,.16);color:var(--text);width:auto;max-width:100%;display:flex;justify-content:center;gap:6px;padding:8px 12px;pointer-events:auto;
+  background:rgba(255,255,255,.45);backdrop-filter:saturate(180%) blur(28px);-webkit-backdrop-filter:saturate(180%) blur(28px);
+  border:.5px solid rgba(255,255,255,.55);border-radius:32px;box-shadow:0 10px 30px rgba(30,30,80,.22),inset 0 1px 0 rgba(255,255,255,.5)}
+@media (prefers-color-scheme:dark){.dock nav{--text:#f5f5f7;--track:rgba(255,255,255,.14);background:rgba(40,40,46,.5);border-color:rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}}
+html,body{overflow-x:hidden}
+.d{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:92px;padding:8px 14px;border-radius:16px;font-size:12px;font-weight:600;transition:background .15s,transform .15s}
+.d:hover{background:var(--track);transform:translateY(-3px)}
+.d .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.35)}
+.d .ic svg{width:21px;height:21px}
+
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:rgba(0,0,0,0);visibility:hidden;pointer-events:none;transition:background .3s,visibility 0s linear .3s}
+.ov.open{background:rgba(20,20,40,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);visibility:visible;pointer-events:auto;transition:background .3s,visibility 0s}
+.mcard{--text:#1d1d1f;--muted:#6e6e73;--line:rgba(0,0,0,.1);--track:rgba(120,120,128,.16);color:var(--text);width:min(520px,100%);max-height:calc(100vh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;background:rgba(255,255,255,.92);border-radius:16px;box-shadow:var(--shadow);padding:20px;opacity:0;transform:translateY(24px) scale(.94);transition:opacity .25s,transform .38s cubic-bezier(.2,.9,.25,1.15)}
+.ov.open .mcard{opacity:1;transform:none}
+.dl{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:14px}
+.dl dt{color:var(--muted)}.dl dd{font-weight:500;word-break:break-word}
+.mfoot{display:flex;justify-content:flex-end;margin-top:18px}
+.btn{font-size:14px;font-weight:600;padding:9px 18px;min-height:40px;border-radius:10px;background:var(--track)}
+.btn:hover{background:rgba(120,120,128,.28)}
+
+/* Form pembayaran */
+.mcard.w{width:min(900px,100%)}
+.mcard h2.mt{font-size:18px;letter-spacing:-.01em;margin-bottom:14px}
+.fg2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.fg2 .full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}label i{color:var(--red);font-style:normal}
+.in{width:100%;font:inherit;font-size:14px;color:var(--text);padding:9px 11px;min-height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.95);box-shadow:0 0 0 .5px var(--line),inset 0 1px 2px rgba(0,0,0,.06);transition:box-shadow .15s}
+.in:focus{outline:0;box-shadow:0 0 0 3px rgba(10,122,255,.4),0 0 0 1px var(--accent)}
+.in.bad{box-shadow:0 0 0 2px var(--red)}.in[readonly]{background:var(--track);color:var(--muted);cursor:not-allowed}
+textarea.in{resize:vertical;min-height:72px;line-height:1.45}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}.errm{font-size:12px;color:var(--red);margin-top:6px;display:none}.errm.show{display:block}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}.sec h3{font-size:15px}
+.btn.sm{min-height:34px;padding:6px 14px;font-size:13px}.btn.blue{background:var(--accent);color:#fff}.btn.blue:hover{background:#0062d6}.btn:disabled{opacity:.6;cursor:progress}
+.iw{overflow-x:auto;border-radius:12px;box-shadow:inset 0 0 0 .5px var(--line);padding:10px;background:rgba(255,255,255,.5)}
+.ig{min-width:760px}.irow{display:grid;grid-template-columns:52px 1fr 90px 110px 140px 150px 36px;gap:8px;margin-bottom:8px;align-items:center}
+.irow.hd{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.irow .no,.irow .i-tot{text-align:right}.irow .no{text-align:center}
+.xb{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}.xb:hover{background:var(--track);color:var(--red)}.xb svg{width:17px;height:17px}
+.gt{display:flex;justify-content:flex-end;gap:10px;margin-top:8px;font-size:14px}.gt b{font-variant-numeric:tabular-nums}
+.mfoot{gap:10px}.mfoot .btn{min-width:92px}
+.mfoot .btn.ibtn{min-width:0;width:44px;height:44px;padding:0;display:inline-grid;place-items:center}.btn.ibtn svg{width:20px;height:20px}
+.it{width:100%;border-collapse:collapse;font-size:13px;min-width:0}.it th{padding:8px 10px}.it td{padding:8px 10px}
+@media (max-width:640px){.fg2{grid-template-columns:1fr}}
+.toast{position:fixed;top:calc(52px + env(safe-area-inset-top));right:14px;z-index:60;max-width:min(340px,calc(100% - 28px));padding:12px 16px;border-radius:14px;background:var(--glass);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:var(--shadow);font-size:14px;transform:translateY(-20px);opacity:0;pointer-events:none;transition:.3s cubic-bezier(.2,.85,.25,1)}
+.toast.show{transform:none;opacity:1}
+table.tbl{min-width:820px}
+.sub{display:block;font-size:11.5px;color:var(--muted)}
+.mcard.f{width:min(520px,100%)}
+.mcard.f h2.mt{margin-bottom:14px}
+.fg1{display:grid;gap:14px}
+.fg1 .two{display:grid;grid-template-columns:1fr 2fr;gap:14px}
+@media (max-width:560px){.fg1 .two{grid-template-columns:1fr}.wrap{padding:18px 14px}}
+.mfoot .btn.blue{min-width:110px}
+.dl-card .row{margin-top:16px}
+.opt{font-weight:500;color:var(--muted);font-size:12px}
+@media print{.nav,.dock,.toast,.ov{display:none!important}body{background:#fff}.wrap{padding:0}}
+</style>
+</head><body>
+<header class="nav">
+  <div class="brand"><span class="sch-logo" id="navLogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></svg></span>
+    <span class="sch-name"><b id="navName">Nama Sekolah</b><small id="navSub"></small></span></div>
+  <span class="sp"></span>
+  <div class="acct" aria-label="Akun masuk"><div><b id="acName">Kepala Sekolah</b><small>Kepala Sekolah</small></div><span class="avatar" id="acAva">KS</span></div>
+</header>
+<main class="wrap">
+  <div class="head"><div><h1>Penanda Tangan</h1><p>Data pejabat yang dapat dipilih sebagai penanda tangan saat mencetak laporan</p></div><span class="chip" id="period"></span></div>
+  <section class="panel box">
+    <div class="ph"><span class="ic" style="background:linear-gradient(160deg,#b184ff,#6a35e0)" data-i="user"></span><div><h2>Daftar Penanda Tangan</h2></div><span class="cnt" id="cnt">0 data</span></div>
+    <label class="tsq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Cari id, nama, NIP, atau jabatan…" aria-label="Cari data" autocomplete="off"></label>
+    <div class="tw"><table class="tbl" aria-label="Daftar Penanda Tangan">
+      <thead><tr><th>No</th><th>Id</th><th>Nama</th><th>NIP</th><th>Jabatan</th><th class="r">Aksi</th></tr></thead>
+      <tbody id="tb" aria-live="polite"></tbody>
+    </table></div>
+  </section>
+</main>
+<div class="dock"><nav aria-label="Aksi halaman">
+  <a class="d" href="adminutama.html"><span class="ic" style="background:linear-gradient(160deg,#4da3ff,#0a5fe0)" data-i="home"></span>Beranda</a>
+  <button class="d" id="addBtn" type="button"><span class="ic" style="background:linear-gradient(160deg,#5be37a,#1fa23c)" data-i="plus"></span>+ Penanda Tangan</button>
+  <button class="d" id="backBtn" type="button"><span class="ic" style="background:linear-gradient(160deg,#8e8e93,#48484a)" data-i="back"></span>Kembali</button>
+</nav></div>
+
+<!-- Modal tambah / ubah -->
+<div class="ov" id="mForm" role="dialog" aria-modal="true" aria-labelledby="fT" aria-hidden="true">
+  <div class="mcard f">
+    <h2 class="mt" id="fT">Tambah Penanda Tangan</h2>
+    <div class="fg1">
+      <div class="two">
+        <div><label for="fId">Id <i>*</i></label><input class="in" id="fId" type="text" maxlength="30" autocomplete="off" placeholder="mis. 01"><div class="hint" id="fIdH">Diinput manual dan tidak boleh kembar.</div></div>
+        <div><label for="fNama">Nama <i>*</i></label><input class="in" id="fNama" type="text" maxlength="200" autocomplete="off" placeholder="Nama lengkap beserta gelar"></div>
+      </div>
+      <div><label for="fNip">NIP <span class="opt">(opsional)</span></label><input class="in" id="fNip" type="text" inputmode="numeric" maxlength="30" autocomplete="off" placeholder="Kosongkan bila tidak ada"></div>
+      <div><label for="fJab">Jabatan <i>*</i></label><input class="in" id="fJab" type="text" maxlength="200" autocomplete="off" placeholder="mis. Kepala Sekolah"></div>
+    </div>
+    <div class="errm" id="fErr" role="alert" style="margin-top:12px"></div>
+    <div class="mfoot"><button class="btn" type="button" id="fNo">Batal</button><button class="btn blue" type="button" id="fYes">Simpan</button></div>
+  </div>
+</div>
+
+<!-- Modal hapus -->
+<div class="ov" id="mDel" role="dialog" aria-modal="true" aria-labelledby="delT" aria-hidden="true">
+  <div class="mcard dl-card">
+    <h3 id="delT">Hapus penanda tangan?</h3><p id="delP"></p>
+    <div class="row"><button class="btn" type="button" id="delNo">Kembali</button><button class="btn red" type="button" id="delYes">Hapus</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="navbar-kepsek.js"></script>
+<script>
+/* Penanda Tangan: tabel "penanda_tangan" (id manual, nama, nip opsional, jabatan) — lihat skrip SQL bagian 9.
+   Datanya dipilih lewat modal "Pilih Penanda Tangan" sebelum cetak laporan (ttd-laporan.js). */
+(function(){
+  var CFG=window.APP_CONFIG||{},TB=CFG.TABEL||{};
+  var T_ID=TB.identitas_program||'identitas_program',T_TTD=TB.penanda_tangan||'penanda_tangan';
+  function $(i){return document.getElementById(i)}
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  var tm;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('show')},4200)}
+  var P={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-7 8-7s8 3 8 7"/>'};
+  function svg(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+P[n]+'</svg>'}
+  document.querySelectorAll('[data-i]').forEach(function(e){e.innerHTML=svg(e.dataset.i)});
+  $('period').textContent='Tahun '+new Date().getFullYear();
+  var S=null;try{S=JSON.parse(sessionStorage.getItem('simpelpay_session')||'null')}catch(e){}
+  if(S&&S.role&&S.role!=='bendahara'){var nm=S.nama||S.user||'Kepala Sekolah';$('acName').textContent=nm;var pp=String(nm).replace(/,.*$/,'').trim().split(/\s+/).filter(Boolean);$('acAva').textContent=((pp[0]||'K')[0]+(pp.length>1?pp[1][0]:'')).toUpperCase()}
+
+  var DATA=[],IDENT=null,loading=false,kw='',editId=null,delRow=null;
+  function dummy(){IDENT={nama_sekolah:'SMP Negeri 1 Contoh',kabupaten:'Kabupaten Contoh',provinsi:'Contoh'};
+    DATA=[{id:'01',nama:'Nama Kepala Sekolah',nip:'196501011990031001',jabatan:'Kepala Sekolah'},{id:'02',nama:'Nama Bendahara',nip:null,jabatan:'Bendahara'}]}
+  function setNav(){var I=IDENT||{};if(I.nama_sekolah)$('navName').textContent=I.nama_sekolah;$('navSub').textContent=[I.kabupaten,I.provinsi].filter(Boolean).join(', ');
+    if(I.logo_url){var im=new Image(),el=$('navLogo'),d=el.innerHTML;im.alt='';im.onload=function(){el.innerHTML='';el.appendChild(im)};im.onerror=function(){el.innerHTML=d};im.src=I.logo_url}}
+  function tabelHilang(e){return e&&(e.code==='PGRST205'||e.code==='42P01'||/does not exist|schema cache/i.test(e.message||''))}
+  async function muat(){
+    if(!window.sb){dummy();setNav();render();return}
+    loading=true;render();
+    var a=await window.sb.from(T_ID).select('*').order('created_at',{ascending:true}).limit(1).maybeSingle();IDENT=a.data||{};setNav();
+    var r=await window.sb.from(T_TTD).select('*').order('id',{ascending:true});
+    loading=false;
+    if(r.error){DATA=[];toast(tabelHilang(r.error)?'Tabel penanda_tangan belum ada. Jalankan skrip SQL lengkap di Supabase.':'Gagal memuat — '+r.error.message)}else DATA=r.data||[];
+    render();
+  }
+  function render(){
+    var k=kw.trim().toLowerCase();
+    var list=DATA.filter(function(r){return !k||[r.id,r.nama,r.nip,r.jabatan].join(' ').toLowerCase().indexOf(k)>-1});
+    $('cnt').textContent=list.length+' data';
+    $('tb').innerHTML=list.length?list.map(function(r,c){
+      return '<tr><td>'+(c+1)+'</td><td class="nw"><span class="kode">'+esc(r.id)+'</span></td><td><b>'+esc(r.nama)+'</b></td><td class="nw num">'+(r.nip?esc(r.nip):'<span style="color:var(--muted)">—</span>')+'</td><td>'+esc(r.jabatan)+'</td>'
+      +'<td class="r"><span class="aksi"><button class="lihat" type="button" data-e="'+esc(r.id)+'">Ubah</button><button class="hapus" type="button" data-d="'+esc(r.id)+'">Hapus</button></span></td></tr>'}).join('')
+      :'<tr><td class="state" colspan="6">'+(loading?'Memuat data…':(DATA.length?'Tidak ada data yang cocok.':'Belum ada penanda tangan. Klik + Penanda Tangan untuk menambah.'))+'</td></tr>';
+  }
+  $('q').addEventListener('input',function(){kw=this.value;render()});
+  $('backBtn').addEventListener('click',function(){if(history.length>1)history.back();else location.href='adminutama.html'});
+
+  /* ----- Tambah / ubah ----- */
+  var mf=$('mForm');
+  function showErr(m){var e=$('fErr');e.textContent=m||'';e.classList.toggle('show',!!m)}
+  function bukaForm(r){editId=r?r.id:null;showErr('');['fId','fNama','fNip','fJab'].forEach(function(i){$(i).classList.remove('bad')});
+    $('fT').textContent=r?'Ubah Penanda Tangan':'Tambah Penanda Tangan';
+    $('fId').value=r?r.id:'';$('fId').readOnly=!!r;$('fIdH').textContent=r?'Id tidak dapat diubah. Hapus dan buat baru bila perlu.':'Diinput manual dan tidak boleh kembar.';
+    $('fNama').value=r?r.nama:'';$('fNip').value=r&&r.nip?r.nip:'';$('fJab').value=r?r.jabatan:'';
+    mf.classList.add('open');mf.setAttribute('aria-hidden','false');(r?$('fNama'):$('fId')).focus()}
+  function tutupForm(){mf.classList.remove('open');mf.setAttribute('aria-hidden','true');editId=null}
+  $('addBtn').addEventListener('click',function(){bukaForm(null)});
+  $('fNo').addEventListener('click',tutupForm);mf.addEventListener('click',function(e){if(e.target===mf)tutupForm()});
+  ['fId','fNama','fNip','fJab'].forEach(function(i){$(i).addEventListener('keydown',function(e){if(e.key==='Enter')$('fYes').click()})});
+  $('fYes').addEventListener('click',async function(){
+    var id=$('fId').value.trim(),nama=$('fNama').value.trim().replace(/\s+/g,' '),nip=$('fNip').value.trim(),jab=$('fJab').value.trim().replace(/\s+/g,' ');
+    ['fId','fNama','fJab'].forEach(function(i){$(i).classList.remove('bad')});
+    if(!id){$('fId').classList.add('bad');return showErr('Id wajib diisi.')}
+    if(!nama){$('fNama').classList.add('bad');return showErr('Nama wajib diisi.')}
+    if(!jab){$('fJab').classList.add('bad');return showErr('Jabatan wajib diisi.')}
+    if(editId===null&&DATA.some(function(r){return String(r.id).toLowerCase()===id.toLowerCase()})){$('fId').classList.add('bad');return showErr('Id '+id+' sudah dipakai.')}
+    var row={id:id,nama:nama,nip:nip||null,jabatan:jab};
+    if(window.sb){var b=$('fYes');b.disabled=true;
+      var q=editId===null?await window.sb.from(T_TTD).insert(row):await window.sb.from(T_TTD).update({nama:nama,nip:row.nip,jabatan:jab}).eq('id',editId);
+      b.disabled=false;
+      if(q.error){showErr(q.error.code==='23505'?'Id '+id+' sudah dipakai.':tabelHilang(q.error)?'Tabel penanda_tangan belum ada. Jalankan skrip SQL lengkap di Supabase.':'Gagal menyimpan: '+q.error.message);return}
+      var baru=editId===null;tutupForm();await muat();toast(baru?'Penanda tangan '+nama+' ditambahkan.':'Data '+nama+' diperbarui.');return}
+    if(editId===null)DATA.push(row);else DATA.forEach(function(r){if(r.id===editId){r.nama=nama;r.nip=row.nip;r.jabatan=jab}});
+    DATA.sort(function(a,b){return String(a.id).localeCompare(String(b.id),'id',{numeric:true})});
+    var baru2=editId===null;tutupForm();render();toast(baru2?'Penanda tangan ditambahkan (contoh).':'Data diperbarui (contoh).');
+  });
+
+  /* ----- Hapus ----- */
+  var md=$('mDel');function delClose(){md.classList.remove('open');md.setAttribute('aria-hidden','true');delRow=null}
+  $('delNo').addEventListener('click',delClose);md.addEventListener('click',function(e){if(e.target===md)delClose()});
+  $('delYes').addEventListener('click',async function(){var r=delRow;if(!r)return;
+    if(window.sb){var d=await window.sb.from(T_TTD).delete().eq('id',r.id);if(d.error){delClose();toast('Gagal menghapus: '+d.error.message);return}delClose();await muat()}
+    else{DATA=DATA.filter(function(x){return x.id!==r.id});delClose();render()}
+    toast('Penanda tangan '+r.nama+' dihapus.')});
+  $('tb').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    var id=b.dataset.e!==undefined?b.dataset.e:b.dataset.d;var r=DATA.filter(function(x){return String(x.id)===String(id)})[0];if(!r)return;
+    if(b.dataset.e!==undefined)bukaForm(r);
+    else{delRow=r;$('delP').innerHTML='<b>'+esc(r.nama)+'</b> ('+esc(r.jabatan)+') akan dihapus dari daftar penanda tangan.';md.classList.add('open');md.setAttribute('aria-hidden','false');$('delNo').focus()}});
+  document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(md.classList.contains('open'))delClose();else if(mf.classList.contains('open'))tutupForm()});
+  muat();
+})();
+</script>
+</body></html>

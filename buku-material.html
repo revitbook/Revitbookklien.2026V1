@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buku Material — RevitBook</title>
+<link rel="icon" type="image/png" href="logo.png">
+<style>
+:root{
+  color-scheme:light;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --text:#1d1d1f;--muted:#6e6e73;--accent:#0a7aff;--green:#1fa23c;--orange:#e0840a;--red:#e0372c;
+  --card:rgba(255,255,255,.88);--line:rgba(0,0,0,.1);--bar:rgba(255,255,255,.6);--track:rgba(120,120,128,.16);
+  --wall:linear-gradient(135deg,#9cbcff 0%,#c4b0fb 40%,#f9c4de 72%,#fde3bd 100%);
+  --shadow:0 14px 40px rgba(30,30,80,.2),0 0 0 .5px rgba(0,0,0,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--text);background:var(--wall) fixed;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+[hidden]{display:none!important}
+
+/* Navbar */
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:8px 20px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--bar);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-bottom:.5px solid var(--line)}
+.logo{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#ffb454,#f0780a);box-shadow:0 3px 8px rgba(240,120,10,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.logo svg{width:20px;height:20px}
+.nm b{display:block;font-size:14px;letter-spacing:-.01em;line-height:1.2}.nm small{display:block;font-size:11px;color:var(--muted)}
+
+.wrap{padding:22px min(150px,12vw)}
+h1{font-size:26px;letter-spacing:-.02em;line-height:1.2}
+.lead{color:var(--muted);font-size:14px;margin:4px 0 18px}
+
+/* Ringkasan */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:0 0 0 .5px var(--line)}
+.stat small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat.warn b{color:var(--orange)}
+
+/* Panel + toolbar */
+.panel{background:var(--card);border-radius:18px;box-shadow:0 0 0 .5px var(--line);overflow:hidden}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;border-bottom:.5px solid var(--line)}
+.in{font:inherit;font-size:14px;color:var(--text);padding:9px 11px;min-height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.95);box-shadow:0 0 0 .5px var(--line),inset 0 1px 2px rgba(0,0,0,.06);width:100%}
+.tools .in{width:auto}.tools .grow{flex:1;min-width:180px}
+.tools.stack{flex-direction:column;align-items:stretch;gap:12px}
+.tools.stack .grow{flex:none;width:100%;min-width:0}
+.tbtn{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tbtn .btn{width:100%;justify-content:center;text-align:center}
+@media(max-width:720px){.tbtn{grid-template-columns:repeat(2,1fr)}.tbtn .btn:last-child{grid-column:1/-1}}
+.btn{font-size:14px;font-weight:600;padding:9px 18px;min-height:40px;border-radius:10px;background:var(--track)}
+.btn.blue{background:var(--accent);color:#fff}.btn.blue:hover{background:#0062d6}
+.btn.sm{min-height:32px;padding:5px 12px;font-size:13px}
+.btn.del{color:var(--red)}
+.btn{transition:background-color .18s,color .18s,box-shadow .18s,transform .12s}
+.btn:hover{background:rgba(10,122,255,.16);color:var(--accent)}
+.btn.blue:hover{background:#0062d6;color:#fff}
+.btn.del:hover{background:var(--red);color:#fff}
+.btn:active{transform:scale(.97)}
+.btn:disabled,.btn:disabled:hover{background:var(--track);color:var(--muted);cursor:not-allowed;transform:none;opacity:.6}
+.btn.blue:disabled,.btn.blue:disabled:hover{background:var(--accent);color:#fff}
+.btn.del:disabled,.btn.del:disabled:hover{color:var(--red)}
+
+/* Identitas program */
+.ident{background:var(--card);border-radius:18px;box-shadow:0 0 0 .5px var(--line);padding:16px;margin-bottom:16px}
+.ident .fg{grid-template-columns:1fr 1fr}.in[readonly]{background:rgba(120,120,128,.12);cursor:default}
+.inote{font-size:12px;color:var(--muted);margin-top:12px}.inote a{color:var(--accent);font-weight:600}
+@media(max-width:720px){.ident .fg{grid-template-columns:1fr}}
+
+/* Tabel */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 12px;text-align:left;white-space:nowrap;border-bottom:.5px solid var(--line)}
+th{font-size:12px;color:var(--muted);font-weight:700;background:rgba(120,120,128,.08)}
+.r{text-align:right}.num{font-variant-numeric:tabular-nums}
+td.wrapc{white-space:normal;min-width:180px}
+tfoot td{font-weight:700;border-bottom:0;background:rgba(120,120,128,.08)}
+.empty td{text-align:center;color:var(--muted);padding:34px 12px;white-space:normal}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
+.st.ok{background:rgba(31,162,60,.15);color:#18802f}.st.low{background:rgba(224,132,10,.16);color:#a85f00}.st.out{background:rgba(224,55,44,.15);color:#b72a20}
+
+/* Pekerjaan & item material */
+.tg{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}.tg svg{width:14px;height:14px;transition:transform .15s}
+.prow{cursor:pointer}.prow:hover>td{background:rgba(120,120,128,.08)}.prow[aria-expanded="true"] .tg svg{transform:rotate(90deg)}
+.prow>td{border-bottom:.5px solid rgba(0,0,0,.16)}
+.prow[aria-expanded="true"]>td{background:rgba(10,122,255,.14);border-bottom-color:rgba(10,122,255,.35)}
+.prow[aria-expanded="true"]>td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.prow[aria-expanded="true"] .tg{color:var(--accent)}.prow:focus-visible{outline-offset:-3px}
+.sub>td{background:rgba(120,120,128,.18);padding:10px 12px 16px;border-bottom:1px solid rgba(0,0,0,.14)}
+.sub>td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.mini{font-size:13px}.mini th{background:none}.mini td{background:none;padding:6px 10px;border-bottom:.5px solid var(--line)}
+.sub .mini{box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.06)}
+.sub .mini th{background:rgba(10,122,255,.14);color:#0a5fc4;border-bottom:1px solid rgba(10,122,255,.3)}
+.sub .mini td{background:#fff}
+.sub .mini tbody tr:nth-child(even) td{background:#f5f7fb}
+.pdesc{font-size:12px;color:var(--muted);white-space:normal;max-width:380px}
+.mcard.lg{width:min(820px,100%)}
+#mItem{z-index:55}
+#pItTbl{min-width:640px}
+.sec{font-size:13px;font-weight:700;margin:18px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.it{background:rgba(120,120,128,.1);border-radius:14px;padding:12px;margin-bottom:10px}
+.it-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px}
+.it .fg{grid-template-columns:repeat(3,1fr);gap:10px}.it .fg .full{grid-column:1/-1}.it .fg .two{grid-column:span 2}
+.it label{font-size:12px;margin-bottom:4px}.it .in[readonly]{font-weight:700}
+.ptot{display:flex;justify-content:space-between;font-weight:700;padding:10px 4px 0}
+@media(max-width:720px){.it .fg{grid-template-columns:1fr 1fr}.it .fg .two{grid-column:1/-1}}
+
+/* Dock */
+.dock{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:center;padding:0 12px;pointer-events:none}
+.dock nav{display:flex;gap:6px;padding:8px 12px;max-width:100%;pointer-events:auto;background:rgba(255,255,255,.5);backdrop-filter:saturate(180%) blur(28px);-webkit-backdrop-filter:saturate(180%) blur(28px);border:.5px solid rgba(255,255,255,.6);border-radius:26px;box-shadow:0 10px 30px rgba(30,30,80,.22),inset 0 1px 0 rgba(255,255,255,.7)}
+.d{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:92px;max-width:150px;padding:8px 12px;border-radius:16px;font-size:12px;font-weight:600;line-height:1.25;text-align:center;transition:background .15s,transform .15s}
+.d:hover{background:var(--track);transform:translateY(-3px)}
+.d[aria-current="page"]{background:var(--track)}
+.d .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.35)}
+.d .ic svg{width:21px;height:21px}
+
+/* Modal */
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,0);visibility:hidden;pointer-events:none;transition:background .25s,visibility 0s .25s}
+.ov.open{background:rgba(20,20,40,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);visibility:visible;pointer-events:auto;transition:background .25s,visibility 0s}
+.mcard{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:rgba(255,255,255,.94);border-radius:18px;box-shadow:var(--shadow);padding:22px;opacity:0;transform:translateY(12px) scale(.97);transition:opacity .25s,transform .25s}
+.ov.open .mcard{opacity:1;transform:none}
+.mcard h2{font-size:18px;letter-spacing:-.01em;margin-bottom:14px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fg .full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}label i{color:var(--red);font-style:normal}
+.errm{font-size:12px;color:var(--red);margin-top:10px;display:none}.errm.show{display:block}
+.mfoot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+
+.toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:60;background:rgba(24,24,32,.95);color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:720px){.wrap{padding:18px 14px}.stats{grid-template-columns:1fr}.d{min-width:0;flex:1;padding:8px 6px;font-size:11px}.fg{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Cetak Analisis Kebutuhan Material & RAB: A4 landscape, hitam-putih */
+#cetakRab{display:none}
+@page{size:A4 landscape;margin:12mm}
+@media print{
+  html,body{background:#fff!important;padding:0!important;min-height:0}
+  body>*:not(#cetakRab){display:none!important}
+  #cetakRab{display:block;color:#000;font-size:9pt;line-height:1.3}
+  #cetakRab h1{font-size:13pt;text-align:center;letter-spacing:.02em;margin-bottom:8px}
+  #cetakRab table{width:100%;border-collapse:collapse}
+  #cetakRab table.idt{width:auto;margin:0 0 10px}
+  #cetakRab table.idt td{border:0;padding:1px 6px 1px 0;font-size:9.5pt;vertical-align:top}
+  #cetakRab table.rb th,#cetakRab table.rb td{border:1px solid #000;padding:3px 6px;vertical-align:top}
+  #cetakRab table.rb th{background:#fff;font-weight:700;text-align:center}
+  #cetakRab thead{display:table-header-group}
+  #cetakRab tr{break-inside:avoid}
+  #cetakRab .r{text-align:right;white-space:nowrap}
+  #cetakRab .nw{white-space:nowrap}
+  #cetakRab .c{text-align:center}
+  #cetakRab tr.pk td{font-weight:700}
+  #cetakRab tr.tot td{font-weight:700;border-top:2px solid #000}
+  #cetakRab td.it{padding-left:18px}
+  #cetakRab .pdesc{font-weight:400;font-size:8pt}
+  #cetakRab .pgb{break-before:page}
+  #cetakRab .sign{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px;font-size:10pt;text-align:center;break-inside:avoid}
+  #cetakRab .sign .tgl{grid-column:3;margin-bottom:2px}
+  #cetakRab .sign .col{display:flex;flex-direction:column;justify-content:space-between}
+  #cetakRab .sign .col p{margin:0}
+  #cetakRab .sign .col p.dots{font-weight:700;margin-top:22mm}
+  #cetakRab .sign .col p.dots.filled{text-decoration:underline;text-underline-offset:3px}
+}
+
+/* Buku Material (kartu stok) */
+#vBuku .tw{padding:14px 14px 16px}
+table.bm{width:100%;min-width:0;border-collapse:collapse}
+table.bm th,table.bm td{border:1px solid var(--muted);padding:8px 10px}
+table.bm th{text-align:center;text-transform:uppercase;letter-spacing:.03em;font-size:11px;color:var(--text);background:rgba(120,120,128,.14)}
+table.bm th.r{text-align:center}
+table.bm td.c{text-align:center}
+table.bm td.wrapc{min-width:160px}
+table.bm tbody tr:hover{background:rgba(10,122,255,.06)}
+table.bm td small{display:block;color:var(--muted);font-size:11.5px}
+table.bm .neg{color:var(--red);font-weight:700}
+/* Buku Penerimaan Barang */
+.tmHero{border-radius:22px;overflow:hidden;margin-bottom:16px;background:var(--card);box-shadow:0 0 0 .5px var(--line)}
+.tmHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:20px;color:#fff;background:linear-gradient(135deg,#1f8a94 0%,#2f6fb5 60%,#6a4fc9 100%);position:relative}
+.tmHead::after{content:"";position:absolute;right:-40px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.tmIc{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.tmIc svg{width:26px;height:26px}
+.tmTt{flex:1;min-width:200px}.tmTt h1{font-size:22px;color:#fff}.tmTt p{font-size:13px;opacity:.85;margin-top:2px}
+.tmYear{position:relative;z-index:1;font-size:12px;font-weight:700;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.22);border:.5px solid rgba(255,255,255,.5)}
+.tmInfo{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}
+.tmInfo>div{background:var(--card);padding:12px 16px;min-width:0}
+.tmInfo small{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tmInfo b{display:block;font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.stat.tm1,.stat.tm2,.stat.tm3{border-left:4px solid #2f929b}.stat.tm2{border-left-color:#6a4fc9}.stat.tm3{border-left-color:var(--green)}
+table.tm{width:100%;min-width:0}
+table.tm th{text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+table.tm td{vertical-align:middle;padding:12px 9px}table.tm th{padding:10px 9px}
+table.tm tbody tr.tr{transition:background .15s}table.tm tbody tr.tr:hover{background:rgba(47,146,155,.08)}
+.kode{display:inline-block;font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;padding:3px 9px;border-radius:7px;background:rgba(120,120,128,.14)}
+.tmDt{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:8px;background:rgba(120,120,128,.14)}
+.tmFrom{display:flex;align-items:center;gap:8px;white-space:normal;min-width:120px}
+.tmAv{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+.tmNm{white-space:normal;min-width:120px}.tmNm b{display:block}.tmNm small{color:var(--muted);font-size:12px}
+.tmQty b{font-variant-numeric:tabular-nums}.tmQty small{color:var(--muted);margin-left:4px}
+.sd{display:inline-block;font-size:12px;font-weight:700;padding:3px 11px;border-radius:99px;background:rgba(120,120,128,.16);color:#555}
+.sd.a{background:rgba(10,122,255,.14);color:#0a5fc4}.sd.b{background:rgba(31,162,60,.15);color:#18802f}.sd.c{background:rgba(224,132,10,.16);color:#a85f00}.sd.d{background:rgba(106,79,201,.15);color:#5236a8}
+.tmEmp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 16px;white-space:normal}
+.tmEmp i{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#2f929b;background:rgba(47,146,155,.14)}
+.tmEmp i svg{width:30px;height:30px}.tmEmp b{font-size:15px}.tmEmp span{font-size:13px;color:var(--muted);max-width:360px}
+@media(max-width:720px){
+  .tmInfo{grid-template-columns:1fr 1fr}
+  table.tm{min-width:0}table.tm thead{display:none}
+  table.tm,table.tm tbody,table.tm tr.tr,table.tm tr.tr td{display:block;width:100%}
+  table.tm tr.tr{padding:10px 4px;border-bottom:.5px solid var(--line)}
+  table.tm tr.tr td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:4px 12px;white-space:normal;text-align:right}
+  table.tm tr.tr td::before{content:attr(data-l);color:var(--muted);font-size:12px;font-weight:600;text-align:left}
+  table.tm td.r{text-align:right}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>
+  <span class="nm"><b>Buku Material</b><small>Pantau material, kebutuhan, dan RAB</small></span>
+</header>
+
+<main class="wrap">
+
+  <!-- ===== Buku Material (kartu stok) ===== -->
+  <section id="vBuku" aria-labelledby="tBuku">
+    <h1 id="tBuku">Buku Material</h1>
+    <p class="lead">Material masuk tercatat otomatis dari pembayaran pesanan; isi pemakaian lewat tombol Update Keluar, sisa stok dihitung otomatis.</p>
+    <div class="stats">
+      <div class="stat"><small>Jenis material</small><b id="sItem">0</b></div>
+      <div class="stat"><small>Jumlah catatan</small><b id="sCat">0</b></div>
+      <div class="stat warn"><small>Material sisa nol / minus</small><b id="sWarn">0</b></div>
+    </div>
+    <div class="panel">
+      <div class="tools">
+        <input class="in grow" id="q" type="search" placeholder="Cari nama material, kode item, atau no urut BPB" aria-label="Cari catatan material" autocomplete="off">
+        <select class="in" id="fMat" aria-label="Filter material"><option value="">Semua material</option></select>
+        <button class="btn blue" type="button" id="printM">Cetak Laporan</button>
+      </div>
+      <div class="tw"><table class="bm" aria-label="Buku material">
+        <thead>
+          <tr><th rowspan="2">No</th><th rowspan="2">Tanggal</th><th rowspan="2">No Urut BPB *)</th><th rowspan="2">Nama Material</th><th colspan="6">Material</th><th rowspan="2">Keterangan</th><th rowspan="2" class="noprint">Aksi</th></tr>
+          <tr><th class="r">Masuk</th><th>Sat</th><th class="r">Keluar</th><th>Sat</th><th class="r">Sisa</th><th>Sat</th></tr>
+        </thead>
+        <tbody id="tbM" aria-live="polite"></tbody>
+      </table></div>
+    </div>
+    <p class="inote">*) No Urut BPB = nomor urut Bukti Penerimaan Barang. Sisa = total masuk dikurangi total keluar pada material yang sama, urut dari tanggal terlama.</p>
+  </section>
+
+  <!-- ===== Analisis Kebutuhan Material & RAB ===== -->
+  <section id="vRab" aria-labelledby="tRab" hidden>
+    <h1 id="tRab">Analisis Kebutuhan Material &amp; RAB</h1>
+    <p class="lead">Hitung kebutuhan material per pekerjaan dan susun Rencana Anggaran Biaya dari harga di Buku Material.</p>
+    <div class="ident">
+      <div class="fg">
+        <div><label for="iProg">Nama Program</label><input class="in" id="iProg" readonly placeholder="Memuat…"></div>
+        <div><label for="iGiat">Nama Kegiatan</label><input class="in" id="iGiat" readonly placeholder="Memuat…"></div>
+        <div><label for="iSat">Nama Satuan Pendidikan</label><input class="in" id="iSat" readonly placeholder="Memuat…"></div>
+        <div><label for="iThn">Tahun</label><input class="in" id="iThn" readonly placeholder="Memuat…"></div>
+      </div>
+      <p class="inote" id="iNote">Data diambil dari halaman Identitas Sekolah.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Jumlah pekerjaan</small><b id="sPk">0</b></div>
+      <div class="stat"><small>Jenis material dibutuhkan</small><b id="sMat">0</b></div>
+      <div class="stat"><small>Total RAB</small><b id="sRab">Rp 0</b></div>
+    </div>
+    <div class="panel">
+      <div class="tools stack">
+        <input class="in grow" id="qP" type="search" placeholder="Cari pekerjaan atau material" aria-label="Cari pekerjaan" autocomplete="off">
+        <div class="tbtn">
+        <button class="btn blue" type="button" id="addP">Tambah Pekerjaan</button>
+        <button class="btn" type="button" id="printP">Cetak Analisis</button>
+        <button class="btn" type="button" id="tplP">Export Template</button>
+        <button class="btn" type="button" id="impP">Import</button>
+        <button class="btn del" type="button" id="rstP">Reset</button>
+      </div>
+        <input type="file" id="impF" accept=".xlsx" hidden>
+      </div>
+      <div class="tw"><table aria-label="Daftar pekerjaan dan RAB">
+        <thead><tr><th></th><th>No</th><th>Kode</th><th>Pekerjaan</th><th>Durasi</th><th class="r">Item Material</th><th class="r">Total Biaya</th><th class="r">Aksi</th></tr></thead>
+        <tbody id="tbP" aria-live="polite"></tbody>
+        <tfoot><tr><td colspan="6" class="r">Total RAB</td><td class="r num" id="fTot">Rp 0</td><td></td></tr></tfoot>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ===== Buku Penerimaan Barang (data otomatis dari Pembelian Barang) ===== -->
+  <section id="vTerima" aria-labelledby="tTerima" hidden>
+    <div class="tmHero">
+      <div class="tmHead">
+        <span class="tmIc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M8.5 15.5l2 2 4-4"/></svg></span>
+        <div class="tmTt"><h1 id="tTerima">Buku Penerimaan Barang</h1><p>Catatan barang yang sudah diterima sekolah</p></div>
+        <span class="tmYear" id="tmThn">Tahun Anggaran —</span>
+      </div>
+      <div class="tmInfo">
+        <div><small>Nama Program</small><b id="tmProg">—</b></div>
+        <div><small>Nama Kegiatan</small><b id="tmGiat">—</b></div>
+        <div><small>Nama Sekolah</small><b id="tmSek">—</b></div>
+        <div><small>Alamat Sekolah</small><b id="tmAlm">—</b></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat tm1"><small>Jumlah penerimaan</small><b id="tmN">0</b></div>
+      <div class="stat tm2"><small>Jenis barang</small><b id="tmJ">0</b></div>
+      <div class="stat tm3"><small>Total nilai penerimaan</small><b id="tmV">Rp 0</b></div>
+    </div>
+
+    <div class="panel">
+      <div class="tools">
+        <input class="in grow" id="tmQ" type="search" placeholder="Cari barang, kode item, merek, atau penyedia" aria-label="Cari penerimaan" autocomplete="off">
+        <select class="in" id="tmB" aria-label="Filter bulan penerimaan"><option value="">Semua bulan</option></select>
+        <select class="in" id="tmF" aria-label="Filter sumber dana"><option value="">Semua sumber dana</option></select>
+        <button class="btn" type="button" id="printT">Cetak Penerimaan</button>
+      </div>
+      <div class="tw"><table class="tm" aria-label="Buku penerimaan barang">
+        <thead><tr><th>No</th><th>Tanggal</th><th>Diterima dari</th><th>Kode item</th><th>Nama barang</th><th class="r">Jumlah</th><th class="r">Harga satuan</th><th class="r">Jumlah harga</th><th>Sumber dana</th><th>Ket</th></tr></thead>
+        <tbody id="tbT" aria-live="polite"></tbody>
+      </table></div>
+    </div>
+    <p class="inote" id="tmNote">Data terisi otomatis dari Pembelian Barang.</p>
+  </section>
+</main>
+
+<div class="dock">
+  <nav aria-label="Menu halaman">
+    <a class="d" href="adminbendahara.html"><span class="ic" style="background:linear-gradient(160deg,#4da3ff,#0a5fe0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></svg></span>Beranda</a>
+    <button class="d" type="button" data-v="rab"><span class="ic" style="background:linear-gradient(160deg,#5be37a,#1fa23c)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg></span>Analisis Kebutuhan Material &amp; RAB</button>
+    <button class="d" type="button" data-v="terima"><span class="ic" style="background:linear-gradient(160deg,#b78cff,#7a3cf0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/></svg></span>Buku Penerimaan Barang</button>
+    <button class="d" type="button" data-v="buku"><span class="ic" style="background:linear-gradient(160deg,#ffb454,#f0780a)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/></svg></span>Buku Material</button>
+    <a class="d" href="progres-kegiatan.html"><span class="ic" style="background:linear-gradient(160deg,#b78cff,#7a3cf0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16V10M12 16V5M18 16v-8"/></svg></span>Progress Pekerjaan</a>
+  </nav>
+</div>
+
+<!-- Modal: Update Keluar Buku Material -->
+<div class="ov" id="mMat" aria-hidden="true">
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="mT">
+    <h2 id="mT">Update Keluar Material</h2>
+    <div class="fg">
+      <div class="full"><label for="fNama">Nama material</label><input class="in" id="fNama" readonly tabindex="-1"></div>
+      <div><label for="fMasuk">Masuk</label><input class="in" id="fMasuk" readonly tabindex="-1"></div>
+      <div><label for="fKeluar">Keluar <i>*</i></label><input class="in" id="fKeluar" type="number" min="0" step="any" inputmode="decimal" value="0"></div>
+      <div class="full"><label for="fKet">Keterangan</label><input class="in" id="fKet" autocomplete="off" placeholder="mis. dipakai untuk pekerjaan pasangan dinding"></div>
+    </div>
+    <p class="inote" id="fHint"></p>
+    <div class="errm" id="fErr" role="alert"></div>
+    <div class="mfoot"><button class="btn" type="button" id="mX">Batal</button><button class="btn blue" type="button" id="mSave">Simpan</button></div>
+  </div>
+</div>
+
+<!-- Modal: tambah / ubah pekerjaan -->
+<div class="ov" id="mPek" aria-hidden="true">
+  <div class="mcard lg" role="dialog" aria-modal="true" aria-labelledby="pT">
+    <h2 id="pT">Tambah Pekerjaan</h2>
+    <datalist id="dlMat"></datalist>
+    <div class="fg">
+      <div class="full"><label for="pKode">Kode pekerjaan</label><input class="in" id="pKode" readonly tabindex="-1" style="font-weight:700;max-width:200px"><div class="hint">Dibuat otomatis. Kode item material mengikuti kode ini.</div></div>
+      <div class="full"><label for="pNama">Nama pekerjaan <i>*</i></label><input class="in" id="pNama" maxlength="200" placeholder="mis. Pekerjaan pasangan dinding bata" autocomplete="off"></div>
+      <div class="full"><label for="pDesk">Deskripsi pekerjaan</label><textarea class="in" id="pDesk" rows="2" style="resize:vertical"></textarea></div>
+      <div><label for="pDur">Perkiraan durasi pengerjaan</label><input class="in" id="pDur" type="number" min="0" step="any" inputmode="decimal"></div>
+      <div><label for="pDurS">Satuan durasi</label><select class="in" id="pDurS"><option>hari</option><option>minggu</option><option>bulan</option></select></div>
+    </div>
+    <div class="sec"><span>Item material</span><button class="btn sm blue" type="button" id="pAdd">+ Item Material</button></div>
+    <div class="tw"><table class="mini" id="pItTbl" aria-label="Item material pekerjaan"><thead><tr><th>No</th><th>Kode</th><th>Nama Material</th><th class="r">Jumlah</th><th>Satuan</th><th class="r">Harga Satuan</th><th class="r">Total Biaya</th><th>Keterangan</th><th class="r">Aksi</th></tr></thead><tbody id="pItems"></tbody></table></div>
+    <div class="ptot"><span>Total biaya pekerjaan</span><span id="pTot">Rp 0</span></div>
+    <div class="errm" id="pErr" role="alert"></div>
+    <div class="mfoot"><button class="btn" type="button" id="pX">Batal</button><button class="btn blue" type="button" id="pSave">Simpan</button></div>
+  </div>
+</div>
+
+<!-- Modal: tambah / ubah item material -->
+<div class="ov" id="mItem" aria-hidden="true">
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="imT">
+    <h2 id="imT">Tambah Item Material</h2>
+    <div class="fg">
+      <div><label for="imKode">Kode item</label><input class="in" id="imKode" readonly tabindex="-1" style="font-weight:700"></div>
+      <div><label for="imNama">Nama material <i>*</i></label><input class="in" id="imNama" list="dlMat" placeholder="Ketik atau pilih dari Buku Material" autocomplete="off"></div>
+      <div class="full"><label for="imDesk">Deskripsi</label><input class="in" id="imDesk" autocomplete="off"></div>
+      <div><label for="imJml">Jumlah kebutuhan <i>*</i></label><input class="in" id="imJml" type="number" min="0" step="any" inputmode="decimal"></div>
+      <div><label for="imSat">Satuan <i>*</i></label><input class="in" id="imSat" autocomplete="off"></div>
+      <div><label for="imHrg">Harga satuan (Rp) <i>*</i></label><input class="in" id="imHrg" type="number" min="0" step="any" inputmode="decimal"></div>
+      <div><label for="imTot">Total biaya</label><input class="in" id="imTot" readonly tabindex="-1" style="font-weight:700"></div>
+      <div class="full"><label for="imKet">Keterangan</label><input class="in" id="imKet" autocomplete="off"></div>
+    </div>
+    <div class="errm" id="imErr" role="alert"></div>
+    <div class="mfoot"><button class="btn" type="button" id="imX">Batal</button><button class="btn blue" type="button" id="imSave">Tambahkan</button></div>
+  </div>
+</div>
+
+<!-- Modal pilihan format (muncul saat menekan Cetak Analisis) -->
+<div class="ov" id="mFmt" aria-hidden="true">
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="fmT" style="max-width:380px">
+    <h2 id="fmT">Cetak Analisis</h2>
+    <p class="lead" id="fmSub" style="margin:4px 0 14px;font-size:13px">Pilih format hasil analisis.</p>
+    <div class="fg">
+      <button class="btn blue" type="button" id="fmPdf" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 10px"><b>PDF</b><small style="font-weight:400;opacity:.9">Cetak / simpan PDF</small></button>
+      <button class="btn" type="button" id="fmXls" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 10px"><b>Excel</b><small style="font-weight:400;color:var(--muted)">Unduh file .xlsx</small></button>
+    </div>
+    <div class="mfoot"><button class="btn" type="button" id="fmX">Batal</button></div>
+  </div>
+</div>
+
+<!-- Modal pratinjau Import Analisis dari Excel -->
+<div class="ov" id="mImp" aria-hidden="true" style="z-index:58">
+  <div class="mcard lg" role="dialog" aria-modal="true" aria-labelledby="imT2">
+    <h2 id="imT2">Import Analisis dari Excel</h2>
+    <p class="lead" id="imSum" style="margin:4px 0 12px;font-size:13px"></p>
+    <div class="errm" id="imErrBox" style="margin:0 0 12px"></div>
+    <div class="tw" style="max-height:280px;overflow:auto"><table class="mini" aria-label="Pratinjau import">
+      <thead><tr><th>Pekerjaan</th><th>Durasi</th><th class="r">Item</th><th class="r">Total Biaya</th><th>Status</th></tr></thead>
+      <tbody id="imRows"></tbody></table></div>
+    <label id="imOvW" style="display:none;margin-top:12px;font-size:13px;font-weight:600"><input type="checkbox" id="imOv"> Timpa pekerjaan yang namanya sudah ada tetapi isinya berbeda (item materialnya diganti isi file)</label>
+    <div class="mfoot"><button class="btn" type="button" id="imBatal">Batal</button><button class="btn blue" type="button" id="imGo">Import</button></div>
+  </div>
+</div>
+
+<!-- Modal peringatan Reset seluruh data Analisis -->
+<div class="ov" id="mRst" aria-hidden="true" style="z-index:58">
+  <div class="mcard" role="alertdialog" aria-modal="true" aria-labelledby="rsT" aria-describedby="rsD" style="max-width:460px">
+    <h2 id="rsT" style="color:var(--red)">Hapus Semua Data Analisis?</h2>
+    <p class="lead" id="rsD" style="margin:6px 0 12px;font-size:13px;color:var(--text)">Seluruh data <b>Analisis Kebutuhan Material &amp; RAB</b> akan dihapus permanen: <b id="rsN">0 pekerjaan dan 0 item material</b>. Data yang sudah dihapus <b>tidak dapat dipulihkan kembali</b>.</p>
+    <div class="errm show" style="margin:0 0 12px">Lakukan export terlebih dahulu. File cadangan memakai format yang sama dengan template, sehingga bisa dikembalikan lewat tombol Import.</div>
+    <button class="btn blue" type="button" id="rsBak" style="width:100%">Export Cadangan Data (Excel)</button>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:13px;font-weight:600"><input type="checkbox" id="rsOk" style="margin-top:2px"> Saya sudah mengexport data dan memahami bahwa data yang dihapus tidak dapat dipulihkan.</label>
+    <div class="mfoot"><button class="btn" type="button" id="rsBatal">Batal</button><button class="btn del" type="button" id="rsGo" disabled>Hapus Semua Data</button></div>
+  </div>
+</div>
+
+<!-- Modal data tanda tangan (muncul saat menekan Cetak Analisis) -->
+<div class="ov" id="mTtd" aria-hidden="true">
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="ttT">
+    <h2 id="ttT">Data Tanda Tangan</h2>
+    <p class="lead" style="margin:4px 0 14px;font-size:13px">Pilih penanda tangan dari daftar (kelola di halaman Penanda Tangan). Yang tidak dipilih dicetak sebagai titik-titik untuk diisi tangan.</p>
+    <div class="fg">
+      <div><label for="tKec">Kecamatan</label><input class="in" id="tKec" maxlength="100" placeholder="mis. Ilir Timur I" autocomplete="off"></div>
+      <div><label for="tTgl">Tanggal</label><input class="in" id="tTgl" type="date"></div>
+      <div class="full"><label for="tKepsek" id="lKepsek">Kepala Sekolah</label><select class="in" id="tKepsek"><option value="">Memuat data…</option></select></div>
+      <div class="full"><label for="tP2sp" id="lP2sp">Ketua P2SP</label><select class="in" id="tP2sp"><option value="">Memuat data…</option></select></div>
+      <div class="full"><label for="tKons" id="lKons">Konsultan Pembangunan</label><select class="in" id="tKons"><option value="">Memuat data…</option></select></div>
+    </div>
+    <div class="errm" id="ttNote" role="alert"></div>
+    <div class="mfoot"><button class="btn" type="button" id="ttX">Batal</button><button class="btn blue" type="button" id="ttPrint">Cetak</button></div>
+  </div>
+</div>
+
+<!-- Area cetak Analisis (hanya tampil saat dicetak) -->
+<section id="cetakRab" aria-hidden="true"></section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var mats=[],tm;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function rp(n){return 'Rp '+Math.round(n).toLocaleString('id-ID')}
+  function qty(n){return (+n).toLocaleString('id-ID',{maximumFractionDigits:2})}
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('show')},3000)}
+
+  /* Menu dock: Beranda = tautan; dua lainnya berpindah tampilan */
+  function show(v){
+    $('vBuku').hidden=v!=='buku';$('vRab').hidden=v!=='rab';$('vTerima').hidden=v!=='terima';
+    document.querySelectorAll('.d[data-v]').forEach(function(b){if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    document.title=(v==='rab'?'Analisis Kebutuhan Material & RAB':v==='terima'?'Buku Penerimaan Barang':'Buku Material')+' — RevitBook';
+    if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+    if(v==='rab'&&typeof loadIdent==='function')loadIdent();
+    if(v==='terima'&&typeof loadTerima==='function')loadTerima();
+  }
+  document.querySelectorAll('.d[data-v]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.v)})});
+  /* Identitas program/sekolah: dibaca dari tabel identitas_program (diisi di identitas-sekolah.html) */
+  var KEC='',CFG=window.APP_CONFIG||{},T_ID=(CFG.TABEL&&CFG.TABEL.identitas_program)||'identitas_program',LINK=' <a href="identitas-sekolah.html">Buka Identitas Sekolah</a>';
+  function identInfo(h){$('iNote').innerHTML=h}
+  function tmHead(v){
+    $('tmProg').textContent=v.p||'—';$('tmGiat').textContent=v.g||'—';$('tmSek').textContent=v.s||'—';$('tmAlm').textContent=v.a||'—';
+    $('tmThn').textContent='Tahun Anggaran '+(v.t||'—')}
+  function identIsi(v){$('iProg').value=v.p||'';$('iGiat').value=v.g||'';$('iSat').value=v.s||'';$('iThn').value=v.t||'';
+    ['iProg','iGiat','iSat','iThn'].forEach(function(i){$(i).placeholder='Belum diisi'});
+    tmHead(v)}
+  /* Alamat sekolah: sama dengan format di identitas-sekolah.html (alamat_lengkap), disusun dari kolom alamat bila belum tersimpan */
+  function alamatSekolah(d){
+    if(d.alamat_lengkap)return d.alamat_lengkap;
+    var a=[d.alamat_jalan,d.desa_kelurahan?'Desa/Kel. '+d.desa_kelurahan:'',d.kecamatan?'Kec. '+d.kecamatan:'',d.kabupaten,d.provinsi,d.kode_pos].filter(Boolean).join(', ');
+    return a||d.alamat_sekolah||d.alamat||''}
+  async function loadIdent(){
+    if(!window.sb){identIsi({});identInfo('Koneksi Supabase belum aktif, data identitas tidak bisa dimuat. Periksa config.js.');return}
+    try{var q=await window.sb.from(T_ID).select('*').order('created_at',{ascending:true}).limit(1).maybeSingle();
+      if(q.error)throw q.error;
+      if(!q.data){identIsi({});identInfo('Identitas belum diisi.'+LINK);return}
+      KEC=q.data.kecamatan||'';identIsi({p:q.data.nama_program,g:q.data.nama_kegiatan,s:q.data.nama_sekolah,a:alamatSekolah(q.data),t:q.data.tahun});
+      identInfo('Data diambil dari halaman Identitas Sekolah. Untuk mengubahnya,'+LINK+'.')}
+    catch(err){identIsi({});identInfo('Gagal memuat identitas: '+esc(err.message||err)+'.'+LINK)}}
+  show(location.hash==='#rab'?'rab':location.hash==='#terima'?'terima':'buku');
+  loadIdent();
+
+  /* ===== Buku Penerimaan Barang: hanya tampilan; data akan ditarik dari Pembelian Barang =====
+     Pasang sumber data dengan memanggil renderTerima(rows). Tiap baris:
+     {tgl:'YYYY-MM-DD', dari, kode, nama, merek, jumlah, satuan, harga, ket, sumber} */
+  var TR=[],TVIEW=[],T_PN=(CFG.TABEL&&CFG.TABEL.buku_penerimaan_barang)||'buku_penerimaan_barang',BLNP=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  function tglPendek(iso){var a=(iso||'').split('-');return a.length===3?parseInt(a[2],10)+' '+BLNP[parseInt(a[1],10)-1]+' '+a[0]:esc(iso||'')}
+  function sdCls(x){var k=String(x||'').toUpperCase();return k==='APBN'?'a':k==='APBD'?'b':k==='BOS'?'c':k?'d':''}
+  var BLNF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  var AVC=['#2f929b','#6a4fc9','#e0840a','#1fa23c','#0a7aff','#d6457a'];
+  function avatar(n){var t=String(n||'?').trim(),h=0;for(var i=0;i<t.length;i++)h+=t.charCodeAt(i);
+    return '<span class="tmAv" style="background:'+AVC[h%AVC.length]+'">'+esc(t.charAt(0).toUpperCase()||'?')+'</span>'}
+  function renderTerima(rows){
+    /* Urut tanggal terlama di baris paling atas; tanggal sama mengikuti urutan input (id) */
+    TR=(rows||[]).map(function(r,i){return {r:r,i:i}}).sort(function(a,b){var x=String(a.r.tgl||''),y=String(b.r.tgl||'');return x<y?-1:x>y?1:a.i-b.i}).map(function(o){return o.r});
+    var f=$('tmF'),cur=f.value,sd={};TR.forEach(function(r){if(r.sumber)sd[r.sumber]=1});
+    f.innerHTML='<option value="">Semua sumber dana</option>'+Object.keys(sd).sort().map(function(k){return '<option>'+esc(k)+'</option>'}).join('');
+    f.value=sd[cur]?cur:'';
+    /* Filter bulan penerimaan: hanya bulan yang ada datanya, urut dari yang terlama */
+    var fb=$('tmB'),curB=fb.value,bl={};TR.forEach(function(r){var k=String(r.tgl||'').slice(0,7);if(/^\d{4}-\d{2}$/.test(k))bl[k]=1});
+    fb.innerHTML='<option value="">Semua bulan</option>'+Object.keys(bl).sort().map(function(k){var a=k.split('-');return '<option value="'+k+'">'+BLNF[parseInt(a[1],10)-1]+' '+a[0]+'</option>'}).join('');
+    fb.value=bl[curB]?curB:'';
+    var tot=0,jn={};TR.forEach(function(r){tot+=(Number(r.jumlah)||0)*(Number(r.harga)||0);jn[String(r.nama||'').toLowerCase()]=1});
+    $('tmN').textContent=TR.length;$('tmJ').textContent=Object.keys(jn).length;$('tmV').textContent=rp(tot);
+    drawTerima()}
+  function drawTerima(){
+    var q=$('tmQ').value.trim().toLowerCase(),sf=$('tmF').value,bf=$('tmB').value;
+    var rows=TR.filter(function(r){return(!sf||r.sumber===sf)&&(!bf||String(r.tgl||'').slice(0,7)===bf)&&(!q||[r.nama,r.merek,r.dari,r.kode,r.ket].join(' ').toLowerCase().indexOf(q)>-1)});
+    TVIEW=rows;
+    if(!rows.length){
+      $('tbT').innerHTML='<tr><td colspan="10"><div class="tmEmp"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg></i><b>'
+        +(TR.length?'Tidak ada data yang cocok':'Belum ada barang diterima')+'</b><span>'
+        +(TR.length?'Coba ubah kata kunci, bulan, atau filter sumber dana.':'Barang yang dibeli akan muncul di sini secara otomatis setelah dicatat di Pembelian Barang.')+'</span></div></td></tr>';return}
+    $('tbT').innerHTML=rows.map(function(r,i){
+      var jh=(Number(r.jumlah)||0)*(Number(r.harga)||0);
+      return '<tr class="tr"><td data-l="No">'+(i+1)+'</td><td data-l="Tanggal"><span class="tmDt">'+tglPendek(r.tgl)+'</span></td>'
+        +'<td data-l="Diterima dari"><div class="tmFrom">'+avatar(r.dari)+'<span>'+esc(r.dari)+'</span></div></td>'
+        +'<td data-l="Kode item" class="nw">'+(r.kode?'<span class="kode">'+esc(r.kode)+'</span>':'<span style="color:var(--muted)">—</span>')+'</td>'
+        +'<td data-l="Nama barang"><div class="tmNm"><b>'+esc(r.nama)+'</b>'+(r.merek?'<small>Merek: '+esc(r.merek)+'</small>':'')+'</div></td>'
+        +'<td class="r tmQty" data-l="Jumlah"><b>'+qty(r.jumlah)+'</b><small>'+esc(r.satuan)+'</small></td>'
+        +'<td class="r num" data-l="Harga satuan">'+rp(r.harga)+'</td><td class="r num" data-l="Jumlah harga"><b>'+rp(jh)+'</b></td>'
+        +'<td data-l="Sumber dana">'+(r.sumber?'<span class="sd '+sdCls(r.sumber)+'">'+esc(r.sumber)+'</span>':'<span style="color:var(--muted)">—</span>')+'</td>'
+        +'<td data-l="Ket" style="white-space:normal;color:var(--muted)">'+(esc(r.ket)||'—')+'</td></tr>'}).join('')}
+  $('tmQ').addEventListener('input',drawTerima);$('tmF').addEventListener('change',drawTerima);$('tmB').addEventListener('change',drawTerima);
+  /* Data diisi otomatis dari suratpesanan.html (tombol Bayar Sekarang) -> tabel buku_penerimaan_barang */
+  async function loadTerima(){
+    if(!T_PN)return; /* dipanggil dini oleh show() saat URL #terima, sebelum T_PN terisi; pemanggilan di bawah yang memuat data */
+    var note=$('tmNote');
+    if(!window.sb){note.textContent='Koneksi Supabase belum aktif. Periksa config.js.';renderTerima([]);return}
+    try{var r=await window.sb.from(T_PN).select('*').order('tanggal',{ascending:true}).order('id',{ascending:true});
+      if(r.error)throw r.error;
+      renderTerima((r.data||[]).map(function(x){return {tgl:x.tanggal,dari:x.diterima_dari,kode:x.kode_item,nama:x.nama_barang,merek:x.merek,jumlah:x.jumlah,satuan:'',harga:x.harga_satuan,ket:x.ket,sumber:x.sumber_dana}}));
+      note.textContent='Data terisi otomatis dari Pembelian Barang.'}
+    catch(er){renderTerima([]);note.textContent=(er.status===404||er.code==='PGRST205'||er.code==='42P01')?'Tabel buku_penerimaan_barang belum ada. Jalankan penerimaanbarang.sql di SQL Editor Supabase.':'Gagal memuat data: '+(er.message||er)}}
+  renderTerima([]);loadTerima();
+
+
+  /* ===== Pekerjaan (induk) + item material (anak) -> rab_pekerjaan & rab_item_material ===== */
+  var mp=$('mPek'),pks=[],openP={},pEdit=null,pit=[],pBusy=false,T_P=(CFG.TABEL&&CFG.TABEL.rab_pekerjaan)||'rab_pekerjaan',SQLMSG='Tabel RAB belum ada. Jalankan rab.sql di SQL Editor Supabase.';
+  function itBaru(){return {kode:'',sv:false,nama:'',desk:'',jml:'',sat:'',hrg:'',ket:''}}
+  function pad3(n){return n<1000?('00'+n).slice(-3):String(n)}
+  function pKodeBase(){if(pEdit){var r=pks.filter(function(x){return x.id===pEdit})[0];return r&&r.kode_pekerjaan||''}
+    var mx=0;pks.forEach(function(p){var m=/^JK-(\d+)$/.exec(p.kode_pekerjaan||'');if(m)mx=Math.max(mx,+m[1])});return 'JK-'+pad3(mx+1)}
+  function itKodeAll(){var base=pKodeBase(),mx=0,n;pit.forEach(function(x){var m=/\.(\d+)$/.exec(x.sv?x.kode:'');if(m)mx=Math.max(mx,+m[1])});n=mx;
+    return pit.map(function(x){return x.sv?x.kode:base+'.'+pad3(++n)})} /* pratinjau; nomor final ditetapkan database saat disimpan */
+  function itTot(x){return (parseFloat(x.jml)||0)*(parseFloat(x.hrg)||0)}
+  function pTotal(){var t=pit.reduce(function(a,x){return a+itTot(x)},0);$('pTot').textContent=rp(t)}
+  /* Tabel item material di dalam modal pekerjaan */
+  function itRender(){
+    var cd=itKodeAll();
+    $('pItems').innerHTML=pit.length?pit.map(function(x,i){return '<tr><td class="num">'+(i+1)+'</td><td>'+esc(cd[i])+'</td><td class="wrapc"><b>'+esc(x.nama)+'</b>'+(x.desk?'<div class="pdesc">'+esc(x.desk)+'</div>':'')+'</td><td class="r num">'+qty(x.jml)+'</td><td>'+esc(x.sat)+'</td><td class="r num">'+rp(parseFloat(x.hrg))+'</td><td class="r num">'+rp(itTot(x))+'</td><td class="wrapc">'+esc(x.ket)+'</td><td class="r"><button class="btn sm" type="button" data-ei="'+i+'">Ubah</button> <button class="btn sm del" type="button" data-rm="'+i+'">Hapus</button></td></tr>'}).join('')
+      :'<tr class="empty"><td colspan="9">Belum ada item. Klik + Item Material untuk menambah.</td></tr>';
+    pTotal()}
+  $('pItems').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.rm!==undefined){pit.splice(+b.dataset.rm,1);itRender()}
+    else if(b.dataset.ei!==undefined)imOpen(+b.dataset.ei)});
+
+  /* Modal input item material */
+  var mi=$('mItem'),imIdx=-1;
+  function imTotal(){$('imTot').value=rp((parseFloat($('imJml').value)||0)*(parseFloat($('imHrg').value)||0))}
+  function imOpen(idx){imIdx=idx;var x=idx>=0?pit[idx]:itBaru(),kd;
+    if(idx>=0)kd=itKodeAll()[idx];else{pit.push(itBaru());kd=itKodeAll()[pit.length-1];pit.pop()}
+    $('imT').textContent=idx>=0?'Ubah Item Material':'Tambah Item Material';$('imSave').textContent=idx>=0?'Simpan Perubahan':'Tambahkan';
+    $('imKode').value=kd;$('imNama').value=x.nama;$('imDesk').value=x.desk;$('imJml').value=x.jml;$('imSat').value=x.sat;$('imHrg').value=x.hrg;$('imKet').value=x.ket;
+    imTotal();$('imErr').classList.remove('show');
+    mi.classList.add('open');mi.setAttribute('aria-hidden','false');$('imNama').focus()}
+  function imClose(){mi.classList.remove('open');mi.setAttribute('aria-hidden','true')}
+  $('pAdd').addEventListener('click',function(){imOpen(-1)});
+  $('imX').addEventListener('click',imClose);
+  mi.addEventListener('click',function(e){if(e.target===mi)imClose()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mi.classList.contains('open'))imClose()});
+  $('imJml').addEventListener('input',imTotal);$('imHrg').addEventListener('input',imTotal);
+  $('imNama').addEventListener('input',function(){ /* nama cocok dengan Buku Material -> isi satuan & harga bila masih kosong */
+    var v=this.value.trim().toLowerCase();if(!v)return;
+    var m=mats.filter(function(z){return z.nama.toLowerCase()===v})[0];
+    if(m){if(!$('imSat').value)$('imSat').value=m.sat;if(!$('imHrg').value)$('imHrg').value=m.harga;imTotal()}});
+  $('imSave').addEventListener('click',function(){
+    var er=$('imErr');function bad(t){er.textContent=t;er.classList.add('show')}er.classList.remove('show');
+    var nama=$('imNama').value.trim(),jml=$('imJml').value,sat=$('imSat').value.trim(),hrg=$('imHrg').value;
+    if(!nama)return bad('Nama material wajib diisi.');
+    if(jml===''||!(parseFloat(jml)>=0))return bad('Jumlah kebutuhan wajib diisi dengan angka 0 atau lebih.');
+    if(!sat)return bad('Satuan wajib diisi.');
+    if(hrg===''||!(parseFloat(hrg)>=0))return bad('Harga satuan wajib diisi dengan angka 0 atau lebih.');
+    var old=imIdx>=0?pit[imIdx]:null;
+    var x={kode:old?old.kode:'',sv:old?old.sv:false,nama:nama,desk:$('imDesk').value.trim(),jml:jml,sat:sat,hrg:hrg,ket:$('imKet').value.trim()};
+    if(imIdx>=0)pit[imIdx]=x;else pit.push(x);
+    imClose();itRender();toast('Item "'+nama+'" '+(imIdx>=0?'diperbarui.':'ditambahkan.'))});
+  function pOpen(row){pEdit=row?row.id:null;$('pT').textContent=row?'Ubah Pekerjaan':'Tambah Pekerjaan';$('pErr').classList.remove('show');
+    $('pNama').value=row?row.nama_pekerjaan:'';$('pDesk').value=row?row.deskripsi||'':'';$('pDur').value=row&&row.durasi!=null?row.durasi:'';$('pDurS').value=row?row.durasi_satuan:'hari';
+    pit=row?(row.rab_item_material||[]).slice().sort(function(a,b){return a.urutan-b.urutan}).map(function(i){return {kode:i.kode_item||'',sv:!!i.kode_item,nama:i.nama_material,desk:i.deskripsi||'',jml:String(i.jumlah),sat:i.satuan,hrg:String(i.harga_satuan),ket:i.keterangan||''}}):[];
+    $('pKode').value=pKodeBase();$('dlMat').innerHTML=mats.map(function(m){return '<option value="'+esc(m.nama)+'">'}).join('');
+    itRender();mp.classList.add('open');mp.setAttribute('aria-hidden','false');$('pNama').focus()}
+  function pClose(){if(pBusy)return;mp.classList.remove('open');mp.setAttribute('aria-hidden','true')}
+  $('addP').addEventListener('click',function(){pOpen(null)});$('pX').addEventListener('click',pClose);
+  mp.addEventListener('click',function(e){if(e.target===mp)pClose()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mp.classList.contains('open')&&!(mi&&mi.classList.contains('open')))pClose()});
+  $('pSave').addEventListener('click',async function(){
+    var btn=this,er=$('pErr');function bad(t){er.textContent=t;er.classList.add('show')}er.classList.remove('show');
+    var nama=$('pNama').value.trim();if(!nama)return bad('Nama pekerjaan wajib diisi.');
+    if(!pit.length)return bad('Tambahkan minimal satu item material.');
+    for(var i=0;i<pit.length;i++){var x=pit[i],n='Item material '+(i+1)+': ';
+      if(!x.nama.trim())return bad(n+'nama material wajib diisi.');
+      if(!(parseFloat(x.jml)>=0)||x.jml==='')return bad(n+'jumlah kebutuhan wajib diisi dengan angka 0 atau lebih.');
+      if(!x.sat.trim())return bad(n+'satuan wajib diisi.');
+      if(!(parseFloat(x.hrg)>=0)||x.hrg==='')return bad(n+'harga satuan wajib diisi dengan angka 0 atau lebih.')}
+    if(!window.sb)return bad('Koneksi Supabase belum aktif. Periksa config.js.');
+    pBusy=true;btn.disabled=true;
+    var r=await window.sb.rpc('rab_simpan_pekerjaan',{p_id:pEdit,
+      p_pekerjaan:{nama_pekerjaan:nama,deskripsi:$('pDesk').value,durasi:$('pDur').value,durasi_satuan:$('pDurS').value},
+      p_items:pit.map(function(x){return {kode_item:x.sv?x.kode:'',nama_material:x.nama,deskripsi:x.desk,jumlah:parseFloat(x.jml),satuan:x.sat,harga_satuan:parseFloat(x.hrg),keterangan:x.ket}})});
+    pBusy=false;btn.disabled=false;
+    if(r.error){var c=(r.error.code||'')+(r.error.message||'');return bad(/42883|42P01|PGRST202|PGRST205|does not exist|schema cache/.test(c)?SQLMSG:'Gagal menyimpan: '+r.error.message)}
+    pClose();await loadP();toast('Pekerjaan "'+nama+'" disimpan.')});
+  async function loadP(){
+    if(!window.sb){pks=[];renderP();return}
+    var r=await window.sb.from(T_P).select('*, rab_item_material(*)').order('created_at',{ascending:true});
+    if(r.error){pks=[];renderP();toast(/42P01|PGRST205|does not exist|schema cache/.test((r.error.code||'')+(r.error.message||''))?SQLMSG:'Gagal memuat pekerjaan: '+r.error.message);return}
+    pks=r.data||[];renderP()}
+  function pSum(p){return (p.rab_item_material||[]).reduce(function(a,i){return a+(+i.total_biaya||0)},0)}
+  function renderP(){
+    var q=$('qP').value.trim().toLowerCase();
+    var list=pks.filter(function(p){return !q||((p.kode_pekerjaan||'')+' '+p.nama_pekerjaan+' '+(p.rab_item_material||[]).map(function(i){return i.nama_material+' '+(i.kode_item||'')}).join(' ')).toLowerCase().indexOf(q)>-1});
+    $('tbP').innerHTML=list.length?list.map(function(p,n){var it=(p.rab_item_material||[]).slice().sort(function(a,b){return a.urutan-b.urutan}),o=!!openP[p.id];
+      return '<tr class="prow" data-tg="'+p.id+'" tabindex="0" aria-expanded="'+o+'" title="Klik untuk melihat rincian material"><td><span class="tg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></td><td class="num">'+(n+1)+'</td><td class="nw"><b>'+esc(p.kode_pekerjaan||'—')+'</b></td><td class="wrapc"><b>'+esc(p.nama_pekerjaan)+'</b>'+(p.deskripsi?'<div class="pdesc">'+esc(p.deskripsi)+'</div>':'')+'</td><td>'+(p.durasi!=null?qty(p.durasi)+' '+esc(p.durasi_satuan):'—')+'</td><td class="r num">'+it.length+'</td><td class="r num">'+rp(pSum(p))+'</td><td class="r"><button class="btn sm" type="button" data-ed="'+p.id+'">Ubah</button> <button class="btn sm del" type="button" data-dp="'+p.id+'">Hapus</button></td></tr>'
+        +(o?'<tr class="sub"><td></td><td colspan="7"><table class="mini"><thead><tr><th>Kode</th><th>Nama Material</th><th class="r">Jumlah</th><th>Satuan</th><th class="r">Harga Satuan</th><th class="r">Total Biaya</th><th>Keterangan</th></tr></thead><tbody>'
+          +(it.length?it.map(function(i){return '<tr><td>'+esc(i.kode_item||'—')+'</td><td class="wrapc">'+esc(i.nama_material)+(i.deskripsi?'<div class="pdesc">'+esc(i.deskripsi)+'</div>':'')+'</td><td class="r num">'+qty(i.jumlah)+'</td><td>'+esc(i.satuan)+'</td><td class="r num">'+rp(i.harga_satuan)+'</td><td class="r num">'+rp(i.total_biaya)+'</td><td class="wrapc">'+esc(i.keterangan||'')+'</td></tr>'}).join(''):'<tr><td colspan="7">Belum ada item material.</td></tr>')+'</tbody></table></td></tr>':'')}).join('')
+      :'<tr class="empty"><td colspan="8">'+(pks.length?'Tidak ada pekerjaan yang cocok dengan pencarian.':'Belum ada pekerjaan. Klik Tambah Pekerjaan untuk menyusun kebutuhan material dan RAB.')+'</td></tr>';
+    var names={};pks.forEach(function(p){(p.rab_item_material||[]).forEach(function(i){names[String(i.nama_material).toLowerCase()]=1})});
+    $('sPk').textContent=pks.length;$('sMat').textContent=Object.keys(names).length;
+    var tot=pks.reduce(function(a,p){return a+pSum(p)},0);$('sRab').textContent=rp(tot);$('fTot').textContent=rp(tot)}
+  $('qP').addEventListener('input',renderP);
+  function pFind(id){return pks.filter(function(x){return String(x.id)===id})[0]}
+  function pToggle(id){var p=pFind(id);if(!p)return;openP[p.id]=!openP[p.id];renderP();
+    var r=$('tbP').querySelector('tr[data-tg="'+p.id+'"]');if(r&&document.activeElement===document.body)r.focus({preventScroll:true})}
+  $('tbP').addEventListener('click',async function(e){
+    var b=e.target.closest('button');
+    if(b){var p=pFind(b.dataset.ed||b.dataset.dp);if(!p)return;
+      if(b.dataset.ed)pOpen(p);
+      else if(b.dataset.dp&&confirm('Hapus pekerjaan "'+p.nama_pekerjaan+'" beserta semua item materialnya?')){
+        var d=await window.sb.from(T_P).delete().eq('id',p.id);if(d.error)return toast('Gagal menghapus: '+d.error.message);
+        pks=pks.filter(function(x){return x!==p});renderP();toast('Pekerjaan dihapus.')}
+      return}
+    var r=e.target.closest('tr.prow');if(r)pToggle(r.dataset.tg)});
+  $('tbP').addEventListener('keydown',function(e){
+    if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr.prow')){e.preventDefault();pToggle(e.target.dataset.tg)}});
+
+  /* ===== Cetak Analisis Kebutuhan Material & RAB ===== */
+  var BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  function tglPanjang(iso){var a=(iso||'').split('-');return a.length===3?parseInt(a[2],10)+' '+BLN[parseInt(a[1],10)-1]+' '+a[0]:''}
+  function signHtml(v,pn){
+    var dots='(...........................................)';
+    function nm(x){return x?'<p class="dots filled">'+esc(x)+'</p>':'<p class="dots">'+dots+'</p>'}
+    return '<div class="sign"><p class="tgl">'+(v.kec?esc(v.kec):'................')+', '+(v.tgl?esc(tglPanjang(v.tgl)):'............................')+'</p>'
+      +(pn?'<div class="col"><div><p>&nbsp;</p><p>Ketua P2SP</p></div>'+nm(v.kepsek)+'</div>'
+        +'<div class="col"><div><p>&nbsp;</p><p>Kepala Pelaksana</p></div>'+nm(v.p2sp)+'</div>'
+        +'<div class="col"><div><p>&nbsp;</p><p>Sekretaris / Logistik</p></div>'+nm(v.kons)+'</div></div>'
+       :'<div class="col"><div><p>Mengetahui,</p><p>Kepala Sekolah</p></div>'+nm(v.kepsek)+'</div>'
+        +'<div class="col"><div><p>&nbsp;</p><p>Ketua P2SP</p></div>'+nm(v.p2sp)+'</div>'
+        +'<div class="col"><div><p>&nbsp;</p><p>Konsultan Pembangunan</p></div>'+nm(v.kons)+'</div></div>')}
+  function cetakAnalisis(v){
+    if(!pks.length){toast('Belum ada pekerjaan untuk dicetak.');return}
+    function judul(t){
+      return '<h1>'+t+'</h1>'
+        +'<table class="idt">'
+        +'<tr><td>Nama Program</td><td>: '+esc($('iProg').value)+'</td></tr>'
+        +'<tr><td>Nama Kegiatan</td><td>: '+esc($('iGiat').value)+'</td></tr>'
+        +'<tr><td>Satuan Pendidikan</td><td>: '+esc($('iSat').value)+'</td></tr>'
+        +'<tr><td>Tahun</td><td>: '+esc($('iThn').value)+'</td></tr></table>'}
+    function urut(p){return (p.rab_item_material||[]).slice().sort(function(a,b){return a.urutan-b.urutan})}
+    function info(p){
+      return (p.durasi!=null&&p.durasi!==''?'<div class="pdesc">Durasi: '+qty(p.durasi)+' '+esc(p.durasi_satuan||'')+'</div>':'')
+        +(p.deskripsi?'<div class="pdesc">'+esc(p.deskripsi)+'</div>':'')}
+    function namaItem(i){return esc(i.nama_material)+(i.deskripsi?'<div class="pdesc">'+esc(i.deskripsi)+'</div>':'')}
+
+    /* Tabel 1: Analisis Kebutuhan Material (tanpa harga) */
+    var h=judul('ANALISIS KEBUTUHAN MATERIAL')
+      +'<table class="rb"><thead><tr><th>Kode</th><th>Uraian Pekerjaan / Material</th><th>Jumlah</th><th>Satuan</th><th>Keterangan</th></tr></thead><tbody>';
+    pks.forEach(function(p){
+      h+='<tr class="pk"><td class="nw">'+esc(p.kode_pekerjaan||'')+'</td><td>'+esc(p.nama_pekerjaan)+info(p)+'</td><td></td><td></td><td></td></tr>';
+      urut(p).forEach(function(i){
+        h+='<tr><td class="nw">'+esc(i.kode_item||'')+'</td><td class="it">'+namaItem(i)+'</td><td class="r">'+qty(i.jumlah)+'</td><td>'+esc(i.satuan)+'</td><td>'+esc(i.keterangan||'')+'</td></tr>'});
+    });
+    h+='</tbody></table>'+signHtml(v);
+
+    /* Tabel 2: RAB (halaman baru) */
+    var tot=pks.reduce(function(a,p){return a+pSum(p)},0);
+    h+='<div class="pgb">'+judul('RENCANA ANGGARAN BIAYA (RAB)')
+      +'<table class="rb"><thead><tr><th>Kode</th><th>Uraian Pekerjaan / Material</th><th>Jumlah</th><th>Satuan</th><th>Harga Satuan</th><th>Total Biaya</th></tr></thead><tbody>';
+    pks.forEach(function(p){
+      h+='<tr class="pk"><td class="nw">'+esc(p.kode_pekerjaan||'')+'</td><td>'+esc(p.nama_pekerjaan)+'</td><td></td><td></td><td></td><td class="r">'+rp(pSum(p))+'</td></tr>';
+      urut(p).forEach(function(i){
+        h+='<tr><td class="nw">'+esc(i.kode_item||'')+'</td><td class="it">'+esc(i.nama_material)+'</td><td class="r">'+qty(i.jumlah)+'</td><td>'+esc(i.satuan)+'</td><td class="r">'+rp(i.harga_satuan)+'</td><td class="r">'+rp(i.total_biaya)+'</td></tr>'});
+    });
+    h+='<tr class="tot"><td colspan="5" class="r">TOTAL RAB</td><td class="r">'+rp(tot)+'</td></tr></tbody></table>'+signHtml(v)+'</div>';
+
+    $('cetakRab').innerHTML=h;
+    setTimeout(function(){window.print()},80);
+  }
+  /* Modal penanda tangan: daftar dari tabel penanda_tangan (id, nama, nip, jabatan) */
+  var mt=$('mTtd'),tKec=$('tKec'),tTgl=$('tTgl'),T_TTD=(CFG.TABEL&&CFG.TABEL.penanda_tangan)||'penanda_tangan',TTD=[],ttdLoaded=false;
+  var selTtd={kepsek:$('tKepsek'),p2sp:$('tP2sp'),kons:$('tKons')};
+  /* Penanda tangan per konteks: Analisis (Kepsek, P2SP, Konsultan) & Penerimaan Barang (P2SP, Kepala Pelaksana, Sekretaris/Logistik) */
+  var TTD_CFG={
+    rab:{key:'buku-material-ttd',lab:['Kepala Sekolah','Ketua P2SP','Konsultan Pembangunan'],kata:{kepsek:['kepala sekolah'],p2sp:['p2sp'],kons:['konsultan']}},
+    terima:{key:'buku-material-ttd-terima',lab:['Ketua P2SP','Kepala Pelaksana','Sekretaris / Logistik'],kata:{kepsek:['p2sp'],p2sp:['pelaksana'],kons:['sekretaris','logistik']}}};
+  function ttdCfg(){return TTD_CFG[ctx==='terima'?'terima':'rab']}
+  function p2(n){return ('0'+n).slice(-2)}
+  function ttdById(id){for(var i=0;i<TTD.length;i++)if(String(TTD[i].id)===String(id))return TTD[i];return null}
+  function ttdCari(v){if(!v)return null;var r=ttdById(v);if(r)return r;for(var i=0;i<TTD.length;i++)if(TTD[i].nama===v)return TTD[i];return null}
+  function ttdByJab(k){var ks=ttdCfg().kata[k];for(var i=0;i<TTD.length;i++){var j=String(TTD[i].jabatan||'').toLowerCase();for(var n=0;n<ks.length;n++)if(j.indexOf(ks[n])>-1)return TTD[i]}return null}
+  function ttdSimpan(){try{return JSON.parse(localStorage.getItem(ttdCfg().key))||{}}catch(e){return {}}}
+  function isiOpsi(){Object.keys(selTtd).forEach(function(k){var el=selTtd[k],cur=el.value;
+    el.innerHTML='<option value="">— Kosongkan (isi tangan) —</option>'+TTD.map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.nama)+(r.jabatan?' — '+esc(r.jabatan):'')+'</option>'}).join('');
+    el.value=cur})}
+  async function loadTtd(){
+    var note=$('ttNote');note.classList.remove('show');note.textContent='';
+    function warn(t){note.textContent=t;note.classList.add('show')}
+    if(!window.sb){ttdLoaded=true;isiOpsi();warn('Koneksi database tidak tersedia.');return}
+    try{var r=await window.sb.from(T_TTD).select('*').order('id',{ascending:true});
+      if(r.error)throw new Error(r.error.message);
+      TTD=r.data||[];ttdLoaded=true;
+      if(!TTD.length)warn('Belum ada data penanda tangan. Tambahkan dulu di halaman Penanda Tangan.')}
+    catch(er){TTD=[];warn('Gagal memuat penanda tangan: '+er.message)}
+    isiOpsi()}
+  async function ttdOpen(){
+    if(!cetakAda())return;
+    if(!ttdLoaded||!TTD.length)await loadTtd();
+    var cf=ttdCfg();$('lKepsek').textContent=cf.lab[0];$('lP2sp').textContent=cf.lab[1];$('lKons').textContent=cf.lab[2];
+    var v=ttdSimpan();
+    tKec.value=v.kec||KEC||'';
+    tTgl.value=new Date().getFullYear()+'-'+p2(new Date().getMonth()+1)+'-'+p2(new Date().getDate());
+    Object.keys(selTtd).forEach(function(k){
+      var r=ttdCari(v[k])||(v[k]===undefined?ttdByJab(k):null); /* belum pernah disimpan: tebak dari jabatan */
+      selTtd[k].value=r?String(r.id):''});
+    mt.classList.add('open');mt.setAttribute('aria-hidden','false');tKec.focus()}
+  function ttdClose(){mt.classList.remove('open');mt.setAttribute('aria-hidden','true')}
+  var fmt='pdf',mf=$('mFmt'),ctx='rab';
+  function cetakAda(){
+    if(ctx==='terima'){if(!TVIEW.length){toast('Belum ada data penerimaan barang untuk dicetak.');return false}return true}
+    if(!pks.length){toast('Belum ada pekerjaan untuk dicetak.');return false}return true}
+  function fmtOpen(c){ctx=c==='terima'?'terima':'rab';if(!cetakAda())return;
+    $('fmT').textContent=ctx==='terima'?'Cetak Penerimaan Barang':'Cetak Analisis';
+    $('fmSub').textContent=ctx==='terima'?'Pilih format Buku Penerimaan Barang.':'Pilih format hasil analisis.';
+    mf.classList.add('open');mf.setAttribute('aria-hidden','false')}
+  function fmtClose(){mf.classList.remove('open');mf.setAttribute('aria-hidden','true')}
+  function fmtPilih(f){fmt=f;fmtClose();$('ttPrint').textContent=f==='xlsx'?'Unduh Excel':'Cetak';ttdOpen()}
+  $('printP').addEventListener('click',function(){fmtOpen('rab')});
+  $('printT').addEventListener('click',function(){fmtOpen('terima')});
+  $('fmPdf').addEventListener('click',function(){fmtPilih('pdf')});
+  $('fmXls').addEventListener('click',function(){fmtPilih('xlsx')});
+  $('fmX').addEventListener('click',fmtClose);
+  mf.addEventListener('click',function(e){if(e.target===mf)fmtClose()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mf.classList.contains('open'))fmtClose()});
+
+  /* ===== Unduh Excel (2 sheet: Analisis Material & RAB) ===== */
+  async function unduhExcel(v){
+    if(!window.ExcelJS){toast('Library Excel gagal dimuat. Periksa koneksi internet.');return}
+    var wb=new ExcelJS.Workbook();wb.creator='RevitBook';
+    var B={style:'thin',color:{argb:'FF000000'}},BORDER={top:B,left:B,bottom:B,right:B};
+    var RP='"Rp" #,##0',QTY='#,##0.##';
+    function urut(p){return (p.rab_item_material||[]).slice().sort(function(a,b){return a.urutan-b.urutan})}
+    function judulSheet(ws,judul,ncol){
+      ws.mergeCells(1,1,1,ncol);var c=ws.getCell(1,1);c.value=judul;c.font={bold:true,size:14};c.alignment={horizontal:'center'};
+      [['Nama Program',$('iProg').value],['Nama Kegiatan',$('iGiat').value],['Satuan Pendidikan',$('iSat').value],['Tahun',$('iThn').value]].forEach(function(x,i){
+        ws.getCell(2+i,1).value=x[0];ws.getCell(2+i,1).font={bold:true};ws.getCell(2+i,2).value=': '+(x[1]||'');ws.getCell(2+i,2).alignment={horizontal:'left'}});
+      return 7}
+    function header(ws,row,labels){
+      labels.forEach(function(t,i){var c=ws.getCell(row,i+1);c.value=t;c.font={bold:true};c.border=BORDER;c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE5E5EA'}}});
+      ws.getRow(row).height=22}
+    function sel(ws,row,ncol,bold){for(var i=1;i<=ncol;i++){var c=ws.getCell(row,i);c.border=BORDER;c.alignment=Object.assign({vertical:'top'},c.alignment||{});if(bold)c.font={bold:true}}}
+    /* Blok tanda tangan: rentang kolom [awal,akhir] untuk Kepsek, P2SP, Konsultan */
+    function tandaTangan(ws,row,rg){
+      function merge(r,rng,val,opt){if(rng[0]!==rng[1])ws.mergeCells(r,rng[0],r,rng[1]);var c=ws.getCell(r,rng[0]);c.value=val;c.alignment={horizontal:'center',vertical:'top',wrapText:true};if(opt)c.font=opt}
+      row+=1;
+      merge(row,rg[2],(v.kec||'................')+', '+(v.tgl?tglPanjang(v.tgl):'............................'));
+      row+=1;merge(row,rg[0],'Mengetahui,');
+      row+=1;merge(row,rg[0],'Kepala Sekolah');merge(row,rg[1],'Ketua P2SP');merge(row,rg[2],'Konsultan Pembangunan');
+      row+=1;ws.getRow(row).height=64;
+      row+=1;
+      [[rg[0],v.kepsek],[rg[1],v.p2sp],[rg[2],v.kons]].forEach(function(x){merge(row,x[0],x[1]||'(...........................................)',x[1]?{bold:true,underline:true}:{bold:true})});
+    }
+
+    /* Sheet 1: Analisis Kebutuhan Material (tanpa harga) */
+    var w1=wb.addWorksheet('Analisis Material',{pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    w1.columns=[{width:14},{width:48},{width:14},{width:14},{width:32}];
+    var r=judulSheet(w1,'ANALISIS KEBUTUHAN MATERIAL',5);
+    header(w1,r,['Kode','Uraian Pekerjaan / Material','Jumlah','Satuan','Keterangan']);w1.views=[{state:'frozen',ySplit:r}];
+    pks.forEach(function(p){
+      r++;w1.getCell(r,1).value=p.kode_pekerjaan||'';
+      w1.getCell(r,2).value=p.nama_pekerjaan+(p.durasi!=null&&p.durasi!==''?'\nDurasi: '+qty(p.durasi)+' '+(p.durasi_satuan||''):'')+(p.deskripsi?'\n'+p.deskripsi:'');
+      w1.getCell(r,2).alignment={wrapText:true,vertical:'top'};sel(w1,r,5,true);w1.getCell(r,2).alignment={wrapText:true,vertical:'top'};
+      urut(p).forEach(function(i){
+        r++;w1.getCell(r,1).value=i.kode_item||'';
+        w1.getCell(r,2).value=i.nama_material+(i.deskripsi?'\n'+i.deskripsi:'');
+        w1.getCell(r,3).value=Number(i.jumlah)||0;w1.getCell(r,3).numFmt=QTY;
+        w1.getCell(r,4).value=i.satuan||'';w1.getCell(r,5).value=i.keterangan||'';
+        sel(w1,r,5,false);w1.getCell(r,2).alignment={wrapText:true,vertical:'top',indent:1};w1.getCell(r,5).alignment={wrapText:true,vertical:'top'};w1.getCell(r,3).alignment={horizontal:'right',vertical:'top'}});
+    });
+    tandaTangan(w1,r+1,[[2,2],[3,4],[5,5]]);
+
+    /* Sheet 2: RAB */
+    var w2=wb.addWorksheet('RAB',{pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    w2.columns=[{width:14},{width:48},{width:12},{width:12},{width:18},{width:20}];
+    r=judulSheet(w2,'RENCANA ANGGARAN BIAYA (RAB)',6);
+    header(w2,r,['Kode','Uraian Pekerjaan / Material','Jumlah','Satuan','Harga Satuan','Total Biaya']);w2.views=[{state:'frozen',ySplit:r}];
+    var tot=0;
+    pks.forEach(function(p){
+      r++;w2.getCell(r,1).value=p.kode_pekerjaan||'';w2.getCell(r,2).value=p.nama_pekerjaan;
+      w2.getCell(r,6).value=pSum(p);w2.getCell(r,6).numFmt=RP;tot+=pSum(p);
+      sel(w2,r,6,true);w2.getCell(r,2).alignment={wrapText:true,vertical:'top'};
+      urut(p).forEach(function(i){
+        r++;w2.getCell(r,1).value=i.kode_item||'';w2.getCell(r,2).value=i.nama_material;
+        w2.getCell(r,3).value=Number(i.jumlah)||0;w2.getCell(r,3).numFmt=QTY;w2.getCell(r,4).value=i.satuan||'';
+        w2.getCell(r,5).value=Number(i.harga_satuan)||0;w2.getCell(r,5).numFmt=RP;
+        w2.getCell(r,6).value=Number(i.total_biaya)||0;w2.getCell(r,6).numFmt=RP;
+        sel(w2,r,6,false);w2.getCell(r,2).alignment={wrapText:true,vertical:'top',indent:1}});
+    });
+    r++;w2.mergeCells(r,1,r,5);w2.getCell(r,1).value='TOTAL RAB';w2.getCell(r,1).alignment={horizontal:'right'};
+    w2.getCell(r,6).value=tot;w2.getCell(r,6).numFmt=RP;sel(w2,r,6,true);w2.getCell(r,1).alignment={horizontal:'right'};
+    tandaTangan(w2,r+1,[[2,2],[3,4],[5,6]]);
+
+    /* Sheet 3: Data Analisis, format sama dengan Template Import, sehingga file ini bisa langsung diimport kembali */
+    sheetDataAnalisis(wb,true);
+
+    try{
+      var buf=await wb.xlsx.writeBuffer();
+      var blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      var a=document.createElement('a'),th=String($('iThn').value||'').trim();
+      a.href=URL.createObjectURL(blob);a.download='Analisis-Material-RAB'+(th?'-'+th:'')+'.xlsx';
+      document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+      toast('File Excel diunduh.');
+    }catch(er){toast('Gagal membuat Excel: '+(er.message||er))}
+  }
+  $('ttX').addEventListener('click',ttdClose);
+  mt.addEventListener('click',function(e){if(e.target===mt)ttdClose()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mt.classList.contains('open'))ttdClose()});
+  $('ttPrint').addEventListener('click',function(){
+    var pil={kepsek:selTtd.kepsek.value,p2sp:selTtd.p2sp.value,kons:selTtd.kons.value};
+    function nmDari(id){var r=ttdById(id);return r?r.nama:''}
+    var v={kec:tKec.value.trim(),tgl:tTgl.value,kepsek:nmDari(pil.kepsek),p2sp:nmDari(pil.p2sp),kons:nmDari(pil.kons)};
+    try{localStorage.setItem(ttdCfg().key,JSON.stringify({kec:v.kec,kepsek:pil.kepsek,p2sp:pil.p2sp,kons:pil.kons}))}catch(er){}
+    ttdClose();
+    if(ctx==='terima'){if(fmt==='xlsx')unduhExcelTerima(v);else cetakTerima(v)}
+    else if(fmt==='xlsx')unduhExcel(v);else cetakAnalisis(v)});
+  window.addEventListener('afterprint',function(){$('cetakRab').innerHTML=''});
+
+
+  /* ===== Export Template & Import Analisis (Excel) ===== */
+  var IMPH=['Nama Pekerjaan','Deskripsi Pekerjaan','Durasi','Satuan Durasi','Nama Material','Deskripsi Material','Jumlah','Satuan','Harga Satuan','Keterangan'];
+  var impData=null,impBusy=false,mImp=$('mImp');
+  function simpanXlsx(buf,nama){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=nama;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+  function refMaterial(){ /* referensi nama, satuan, harga untuk membantu pengisian & melengkapi baris kosong */
+    var m={},out=[];
+    function add(n,s2,h){var k=String(n||'').trim().toLowerCase();if(!k||m[k])return;m[k]={nama:String(n).trim(),sat:s2||'',harga:Number(h)||0};out.push(m[k])}
+    mats.forEach(function(x){add(x.nama,x.sat,x.harga)});
+    TR.slice().sort(function(a,b){return String(b.tgl||'')<String(a.tgl||'')?-1:1}).forEach(function(x){add(x.nama,x.satuan,x.harga)}); /* harga terbaru dahulu */
+    return {map:m,list:out.sort(function(a,b){return a.nama<b.nama?-1:1})}}
+  /* Sheet "Data Analisis" berformat import (dipakai Template, Cadangan, dan Excel hasil Cetak Analisis) */
+  function sheetDataAnalisis(wb,isi){
+    var B={style:'thin',color:{argb:'FF999999'}},BD={top:B,left:B,bottom:B,right:B};
+    var ws=wb.addWorksheet('Data Analisis');
+    ws.columns=[{width:32},{width:30},{width:10},{width:14},{width:34},{width:30},{width:12},{width:12},{width:16},{width:28}];
+    var req=[1,5,7,8,9];
+    IMPH.forEach(function(t,i){var c=ws.getCell(1,i+1);c.value=t;c.font={bold:true,color:{argb:req.indexOf(i+1)>-1?'FFFFFFFF':'FF000000'}};c.border=BD;
+      c.alignment={horizontal:'center',vertical:'middle',wrapText:true};
+      c.fill={type:'pattern',pattern:'solid',fgColor:{argb:req.indexOf(i+1)>-1?'FF0A7AFF':'FFE5E5EA'}}});
+    ws.getRow(1).height=24;ws.views=[{state:'frozen',ySplit:1}];
+    var barisData=[];
+    if(isi===true)pks.forEach(function(p){(p.rab_item_material||[]).slice().sort(function(a,b){return a.urutan-b.urutan}).forEach(function(i){
+      barisData.push([p.nama_pekerjaan,p.deskripsi||'',p.durasi!=null&&p.durasi!==''?Number(p.durasi):'',p.durasi_satuan||'hari',i.nama_material,i.deskripsi||'',Number(i.jumlah),i.satuan,Number(i.harga_satuan),i.keterangan||''])})});
+    var maxR=Math.max(301,barisData.length+1);
+    for(var r=2;r<=maxR;r++){for(var k=1;k<=10;k++){var c=ws.getCell(r,k);c.border=BD;c.alignment={vertical:'top',wrapText:true}}
+      ws.getCell(r,3).numFmt='#,##0.##';ws.getCell(r,7).numFmt='#,##0.##';ws.getCell(r,9).numFmt='#,##0';
+      ws.getCell(r,4).dataValidation={type:'list',allowBlank:true,formulae:['"hari,minggu,bulan"']}}
+    barisData.forEach(function(row,i){row.forEach(function(v,k){ws.getCell(i+2,k+1).value=v})});
+    return ws}
+  async function exportTemplate(isi){
+    if(!window.ExcelJS){toast('Library Excel gagal dimuat. Periksa koneksi internet.');return}
+    var wb=new ExcelJS.Workbook();wb.creator='RevitBook';
+    var B={style:'thin',color:{argb:'FF999999'}},BD={top:B,left:B,bottom:B,right:B};
+    var ws=sheetDataAnalisis(wb,isi);
+    var pt=wb.addWorksheet('Petunjuk');pt.columns=[{width:26},{width:90}];
+    var L=[['PETUNJUK PENGISIAN',''],['',''],
+      ['Cara pakai','Isi sheet "Data Analisis", simpan file, lalu klik tombol Import di halaman Analisis.'],
+      ['Satu baris','Satu baris = satu item material pada satu pekerjaan.'],
+      ['Beberapa material','Untuk pekerjaan yang sama, tulis Nama Pekerjaan yang sama di setiap barisnya. Boleh dikosongkan pada baris berikutnya; otomatis mengikuti baris di atasnya.'],
+      ['Kolom wajib (biru)','Nama Pekerjaan, Nama Material, Jumlah, Satuan, Harga Satuan.'],
+      ['Kolom opsional','Deskripsi Pekerjaan, Durasi, Satuan Durasi (hari / minggu / bulan, bawaan: hari), Deskripsi Material, Keterangan.'],
+      ['Satuan & harga kosong','Jika Nama Material sama persis dengan sheet "Referensi Material", Satuan dan Harga Satuan boleh dikosongkan dan diisi otomatis.'],
+      ['Angka','Tulis angka saja, tanpa "Rp". Desimal boleh memakai koma atau titik.'],
+      ['Kode','Kode pekerjaan (JK-001, dst.) dan kode item dibuat otomatis oleh sistem. Jangan diisi.'],
+      ['Pekerjaan yang sudah ada','Jika Nama Pekerjaan sama dengan yang sudah tersimpan, Anda bisa memilih melewati atau menimpa saat pratinjau import.'],
+      ['',''],['CONTOH',''],
+      ['Nama Pekerjaan','Pasang Dinding Bata'],['Nama Material','Semen Portland 50 kg'],['Jumlah / Satuan / Harga','40 / sak / 65000']];
+    L.forEach(function(x,i){pt.getCell(i+1,1).value=x[0];pt.getCell(i+1,2).value=x[1];pt.getCell(i+1,1).font={bold:true};pt.getCell(i+1,2).alignment={wrapText:true,vertical:'top'};pt.getCell(i+1,1).alignment={vertical:'top'}});
+    pt.getCell(1,1).font={bold:true,size:14};
+    var rf=refMaterial(),wr=wb.addWorksheet('Referensi Material');wr.columns=[{width:44},{width:14},{width:18}];
+    ['Nama Material','Satuan','Harga Satuan'].forEach(function(t,i){var c=wr.getCell(1,i+1);c.value=t;c.font={bold:true};c.border=BD;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE5E5EA'}}});
+    rf.list.forEach(function(x,i){wr.getCell(i+2,1).value=x.nama;wr.getCell(i+2,2).value=x.sat;wr.getCell(i+2,3).value=x.harga;wr.getCell(i+2,3).numFmt='#,##0'});
+    try{simpanXlsx(await wb.xlsx.writeBuffer(),isi===true?'Cadangan-Analisis-Material.xlsx':'Template-Analisis-Material.xlsx');toast(isi===true?'Cadangan data diunduh.':'Template Excel diunduh.')}
+    catch(er){toast('Gagal membuat template: '+(er.message||er))}
+  }
+  function sel2v(v){ /* nilai sel ExcelJS -> teks/angka biasa */
+    if(v==null)return '';
+    if(typeof v==='object'){
+      if(v instanceof Date)return v;
+      if(v.richText)return v.richText.map(function(t){return t.text}).join('');
+      if('result' in v)return sel2v(v.result);
+      if(v.text!==undefined)return sel2v(v.text);
+      return ''}
+    return v}
+  function angka(v){
+    if(typeof v==='number')return isFinite(v)?v:NaN;
+    var t=String(v).replace(/rp\.?/ig,'').replace(/\s/g,'');if(t==='')return NaN;
+    if(t.indexOf(',')>-1&&t.indexOf('.')>-1)t=t.replace(/\./g,'').replace(',','.');
+    else if(t.indexOf(',')>-1)t=t.replace(',','.');
+    else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
+    return /^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):NaN}
+  async function bacaImport(file){
+    var wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());
+    var ws=wb.getWorksheet('Data Analisis')||wb.worksheets[0];
+    if(!ws)throw new Error('File tidak memiliki sheet.');
+    var hr=0,col={};
+    for(var r=1;r<=Math.min(ws.rowCount,15)&&!hr;r++){
+      var tmp={};ws.getRow(r).eachCell(function(c,n){var t=String(sel2v(c.value)).trim().toLowerCase();if(t)tmp[t]=n});
+      if(tmp['nama pekerjaan']&&tmp['nama material'])hr=r,col=tmp}
+    if(!hr)throw new Error('Baris judul tidak ditemukan. Gunakan file hasil Export Template.');
+    var ix={};IMPH.forEach(function(h){ix[h]=col[h.toLowerCase()]||0});
+    ['Jumlah','Satuan','Harga Satuan'].forEach(function(h){if(!ix[h])throw new Error('Kolom "'+h+'" tidak ditemukan.')});
+    function g(row,h){return ix[h]?String(sel2v(ws.getRow(row).getCell(ix[h]).value)).trim():''}
+    var ref=refMaterial().map,groups=[],byKey={},errs=[],cur=null,dupe=0;
+    for(var r2=hr+1;r2<=ws.rowCount;r2++){
+      var v={};IMPH.forEach(function(h){v[h]=g(r2,h)});
+      if(IMPH.every(function(h){return v[h]===''}))continue;
+      if(v['Nama Pekerjaan']){var key=normNama(v['Nama Pekerjaan']);cur=byKey[key];
+        if(!cur){cur=byKey[key]={nama:v['Nama Pekerjaan'].replace(/\s+/g,' ').trim(),desk:'',dur:'',durS:'hari',items:[],seen:{},ok:true};groups.push(cur)}}
+      if(!cur){errs.push('Baris '+r2+': Nama Pekerjaan wajib diisi.');continue}
+      if(!cur.desk&&v['Deskripsi Pekerjaan'])cur.desk=v['Deskripsi Pekerjaan'];
+      if(cur.dur===''&&v['Durasi']!==''){var d=angka(v['Durasi']);if(isNaN(d)||d<0)errs.push('Baris '+r2+': Durasi harus angka.');else cur.dur=d}
+      if(v['Satuan Durasi']){var sd=v['Satuan Durasi'].toLowerCase();if(['hari','minggu','bulan'].indexOf(sd)<0)errs.push('Baris '+r2+': Satuan Durasi harus hari, minggu, atau bulan.');else cur.durS=sd}
+      var nm=v['Nama Material'],bad=errs.length;
+      if(!nm){errs.push('Baris '+r2+': Nama Material wajib diisi.');continue}
+      var rf=ref[nm.toLowerCase()],jml=angka(v['Jumlah']),sat=v['Satuan']||(rf&&rf.sat)||'',hrg=v['Harga Satuan']!==''?angka(v['Harga Satuan']):(rf&&rf.harga>0?rf.harga:NaN);
+      if(isNaN(jml)||jml<0)errs.push('Baris '+r2+': Jumlah harus angka 0 atau lebih.');
+      if(!sat)errs.push('Baris '+r2+': Satuan wajib diisi.');
+      if(isNaN(hrg)||hrg<0)errs.push('Baris '+r2+': Harga Satuan wajib diisi dengan angka.');
+      if(errs.length===bad){var sg=sigItem(nm,v['Deskripsi Material'],jml,sat,hrg);
+        if(cur.seen[sg])dupe++;else{cur.seen[sg]=1;cur.items.push({nama:nm,desk:v['Deskripsi Material'],jml:jml,sat:sat,hrg:hrg,ket:v['Keterangan']})}}}
+    if(!groups.length&&!errs.length)errs.push('Tidak ada data yang bisa dibaca. Isi sheet "Data Analisis" mulai baris 2.');
+    return {groups:groups,errs:errs,dupe:dupe}}
+  /* ===== Anti data ganda saat import ===== */
+  function normNama(s){return String(s==null?'':s).replace(/\s+/g,' ').trim().toLowerCase()}
+  function sigItem(n,d,j,s,h){return [normNama(n),normNama(d),Number(j)||0,normNama(s),Number(h)||0].join('|')}
+  async function segarkanPks(){ /* ambil data terbaru dari Supabase (bukan salinan lama di layar) */
+    if(!window.sb){toast('Koneksi Supabase belum aktif. Periksa config.js.');return false}
+    var r=await window.sb.from(T_P).select('*, rab_item_material(*)').order('created_at',{ascending:true});
+    if(r.error){toast('Gagal memeriksa data di Supabase: '+r.error.message);return false}
+    pks=r.data||[];renderP();return true}
+  function cocok(){ /* tandai pekerjaan di file yang sudah ada di Supabase (g.ex) dan yang isinya sama persis (g.same) */
+    impData.groups.forEach(function(g){
+      var k=normNama(g.nama),ex=pks.filter(function(p){return normNama(p.nama_pekerjaan)===k})[0]||null;g.ex=ex;g.same=false;
+      if(!ex)return;
+      var a=(ex.rab_item_material||[]).map(function(i){return sigItem(i.nama_material,i.deskripsi,i.jumlah,i.satuan,i.harga_satuan)}).sort().join('\n'),
+          b=g.items.map(function(x){return sigItem(x.nama,x.desk,x.jml,x.sat,x.hrg)}).sort().join('\n');
+      g.same=a===b})}
+  function imGrandTotal(g){return g.items.reduce(function(a,x){return a+x.jml*x.hrg},0)}
+  function imTampil(){
+    var d=impData,ov=$('imOv').checked,ada=0,sama=0;cocok();
+    $('imRows').innerHTML=d.groups.map(function(g){
+      var st;
+      if(!g.ex)st='Baru';
+      else{ada++;if(g.same){sama++;st='Sudah ada (isi sama), dilewati'}else st=ov?'Ditimpa':'Sudah ada, dilewati'}
+      return '<tr><td class="wrapc"><b>'+esc(g.nama)+'</b></td><td>'+(g.dur!==''?qty(g.dur)+' '+esc(g.durS):'—')+'</td><td class="r num">'+g.items.length+'</td><td class="r num">'+rp(imGrandTotal(g))+'</td><td>'+st+'</td></tr>'}).join('');
+    $('imOvW').style.display=ada-sama>0?'block':'none';
+    var n=d.groups.filter(function(g){return !g.ex||(ov&&!g.same)}).length,lewat=d.groups.length-n;
+    $('imSum').textContent=d.groups.length+' pekerjaan dan '+d.groups.reduce(function(a,g){return a+g.items.length},0)+' item material terbaca. Akan diimport: '+n+' pekerjaan'+(lewat?' ('+lewat+' sudah ada di Supabase, dilewati)':'')+'.'+(d.dupe?' '+d.dupe+' baris ganda di dalam file diabaikan.':'');
+    $('imGo').disabled=!!d.errs.length||!n;
+    var eb=$('imErrBox');
+    if(d.errs.length){eb.innerHTML='<b>Perbaiki '+d.errs.length+' kesalahan di Excel, lalu import ulang:</b><br>'+d.errs.slice(0,15).map(esc).join('<br>')+(d.errs.length>15?'<br>…dan '+(d.errs.length-15)+' lainnya.':'');eb.classList.add('show')}
+    else eb.classList.remove('show')}
+  function impClose(){if(impBusy)return;mImp.classList.remove('open');mImp.setAttribute('aria-hidden','true')}
+  $('tplP').addEventListener('click',function(){exportTemplate(false)});
+  $('impP').addEventListener('click',function(){
+    if(!window.ExcelJS){toast('Library Excel gagal dimuat. Periksa koneksi internet.');return}
+    if(!window.sb){toast('Koneksi Supabase belum aktif. Periksa config.js.');return}
+    $('impF').value='';$('impF').click()});
+  $('impF').addEventListener('change',async function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    try{impData=await bacaImport(f)}catch(er){toast('Gagal membaca file: '+(er.message||er));return}
+    if(!(await segarkanPks()))return;
+    $('imOv').checked=false;imTampil();
+    mImp.classList.add('open');mImp.setAttribute('aria-hidden','false')});
+  /* Reset: hapus seluruh data Analisis (pekerjaan beserta item materialnya) */
+  var mRst=$('mRst'),rstBusy=false;
+  function rstClose(){if(rstBusy)return;mRst.classList.remove('open');mRst.setAttribute('aria-hidden','true')}
+  $('rstP').addEventListener('click',function(){
+    if(!window.sb){toast('Koneksi Supabase belum aktif. Periksa config.js.');return}
+    if(!pks.length){toast('Belum ada data Analisis untuk direset.');return}
+    var ni=pks.reduce(function(a,p){return a+(p.rab_item_material||[]).length},0);
+    $('rsN').textContent=pks.length+' pekerjaan dan '+ni+' item material';
+    $('rsOk').checked=false;$('rsGo').disabled=true;
+    mRst.classList.add('open');mRst.setAttribute('aria-hidden','false')});
+  $('rsOk').addEventListener('change',function(){$('rsGo').disabled=!this.checked});
+  $('rsBak').addEventListener('click',function(){exportTemplate(true)});
+  $('rsBatal').addEventListener('click',rstClose);
+  mRst.addEventListener('click',function(e){if(e.target===mRst)rstClose()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mRst.classList.contains('open'))rstClose()});
+  $('rsGo').addEventListener('click',async function(){
+    var btn=this;if(!$('rsOk').checked)return;
+    rstBusy=true;btn.disabled=true;btn.textContent='Menghapus…';
+    var d=await window.sb.from(T_P).delete().not('id','is',null);
+    rstBusy=false;btn.textContent='Hapus Semua Data';
+    if(d.error){btn.disabled=false;toast('Gagal menghapus: '+d.error.message);return}
+    openP={};rstClose();await loadP();toast('Seluruh data Analisis telah dihapus.')});
+  $('imOv').addEventListener('change',imTampil);
+  $('imBatal').addEventListener('click',impClose);
+  mImp.addEventListener('click',function(e){if(e.target===mImp)impClose()});
+  $('imGo').addEventListener('click',async function(){
+    var btn=this,ov=$('imOv').checked,done=0;
+    impBusy=true;btn.disabled=true;btn.textContent='Memeriksa data…';
+    if(!(await segarkanPks())){impBusy=false;btn.disabled=false;btn.textContent='Import';return}
+    cocok();
+    var todo=impData.groups.filter(function(g){return !g.ex||(ov&&!g.same)});
+    if(!todo.length){impBusy=false;btn.textContent='Import';imTampil();toast('Tidak ada data baru: semua pekerjaan sudah ada di Supabase.');return}
+    for(var i=0;i<todo.length;i++){var g=todo[i];btn.textContent='Menyimpan '+(i+1)+'/'+todo.length+'…';
+      var r=await window.sb.rpc('rab_simpan_pekerjaan',{p_id:g.ex?g.ex.id:null,
+        p_pekerjaan:{nama_pekerjaan:g.nama,deskripsi:g.desk,durasi:g.dur===''?'':String(g.dur),durasi_satuan:g.durS},
+        p_items:g.items.map(function(x){return {kode_item:'',nama_material:x.nama,deskripsi:x.desk,jumlah:x.jml,satuan:x.sat,harga_satuan:x.hrg,keterangan:x.ket}})});
+      if(r.error){var c=(r.error.code||'')+(r.error.message||'');impBusy=false;btn.disabled=false;btn.textContent='Import';
+        toast(/42883|42P01|PGRST202|PGRST205|does not exist|schema cache/.test(c)?SQLMSG:'Gagal pada "'+g.nama+'": '+r.error.message+(done?' ('+done+' pekerjaan sudah tersimpan)':''));
+        if(done)await loadP();return}
+      done++}
+    impBusy=false;btn.disabled=false;btn.textContent='Import';impClose();await loadP();
+    toast(done+' pekerjaan berhasil diimport.')});
+
+  /* ===== Cetak / Excel Buku Penerimaan Barang: sesuai pencarian & filter yang tampil ===== */
+  function infoTerima(){
+    var a=[['Nama Program',$('tmProg').textContent],['Nama Kegiatan',$('tmGiat').textContent],['Nama Sekolah',$('tmSek').textContent],['Alamat Sekolah',$('tmAlm').textContent]];
+    var fb=$('tmB'),fs=$('tmF'),q=$('tmQ').value.trim();
+    if(fb.value)a.push(['Bulan',fb.options[fb.selectedIndex].text]);
+    if(fs.value)a.push(['Sumber Dana',fs.value]);
+    if(q)a.push(['Pencarian',q]);
+    return a.filter(function(x){return x[1]&&x[1]!=='—'})}
+  function totalTerima(){return TVIEW.reduce(function(a,r){return a+(Number(r.jumlah)||0)*(Number(r.harga)||0)},0)}
+  function cetakTerima(v){
+    if(!TVIEW.length){toast('Belum ada data penerimaan barang untuk dicetak.');return}
+    var h='<h1>BUKU PENERIMAAN BARANG</h1><table class="idt">'+infoTerima().map(function(x){return '<tr><td>'+x[0]+'</td><td>: '+esc(x[1])+'</td></tr>'}).join('')+'</table>'
+      +'<table class="rb"><thead><tr><th>No</th><th>Tanggal</th><th>Diterima dari</th><th>Kode Item</th><th>Nama Barang</th><th>Jumlah</th><th>Harga Satuan</th><th>Jumlah Harga</th><th>Sumber Dana</th><th>Ket</th></tr></thead><tbody>';
+    TVIEW.forEach(function(r,i){var jh=(Number(r.jumlah)||0)*(Number(r.harga)||0);
+      h+='<tr><td class="c">'+(i+1)+'</td><td class="nw">'+tglPendek(r.tgl)+'</td><td>'+esc(r.dari||'')+'</td><td class="nw">'+esc(r.kode||'')+'</td>'
+        +'<td>'+esc(r.nama)+(r.merek?'<div class="pdesc">Merek: '+esc(r.merek)+'</div>':'')+'</td>'
+        +'<td class="r">'+qty(r.jumlah)+(r.satuan?' '+esc(r.satuan):'')+'</td><td class="r">'+rp(r.harga)+'</td><td class="r">'+rp(jh)+'</td>'
+        +'<td class="c">'+esc(r.sumber||'')+'</td><td>'+esc(r.ket||'')+'</td></tr>'});
+    h+='<tr class="tot"><td colspan="7" class="r">TOTAL</td><td class="r">'+rp(totalTerima())+'</td><td colspan="2"></td></tr></tbody></table>'+signHtml(v,1);
+    $('cetakRab').innerHTML=h;
+    setTimeout(function(){window.print()},80);
+  }
+  async function unduhExcelTerima(v){
+    if(!window.ExcelJS){toast('Library Excel gagal dimuat. Periksa koneksi internet.');return}
+    var wb=new ExcelJS.Workbook();wb.creator='RevitBook';
+    var B={style:'thin',color:{argb:'FF000000'}},BORDER={top:B,left:B,bottom:B,right:B},RP='"Rp" #,##0',QTY='#,##0.##',NC=10;
+    var ws=wb.addWorksheet('Penerimaan Barang',{pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    ws.columns=[{width:6},{width:14},{width:26},{width:14},{width:34},{width:12},{width:16},{width:18},{width:14},{width:26}];
+    ws.mergeCells(1,1,1,NC);var c=ws.getCell(1,1);c.value='BUKU PENERIMAAN BARANG';c.font={bold:true,size:14};c.alignment={horizontal:'center'};
+    var r=1;infoTerima().forEach(function(x){r++;ws.getCell(r,1).value=x[0];ws.getCell(r,1).font={bold:true};ws.mergeCells(r,1,r,2);ws.getCell(r,3).value=': '+x[1];ws.getCell(r,3).alignment={horizontal:'left'}});
+    r+=2;
+    ['No','Tanggal','Diterima dari','Kode Item','Nama Barang','Jumlah','Harga Satuan','Jumlah Harga','Sumber Dana','Ket'].forEach(function(t,i){
+      var h=ws.getCell(r,i+1);h.value=t;h.font={bold:true};h.border=BORDER;h.alignment={horizontal:'center',vertical:'middle',wrapText:true};h.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE5E5EA'}}});
+    ws.getRow(r).height=22;ws.views=[{state:'frozen',ySplit:r}];
+    TVIEW.forEach(function(x,i){r++;var jh=(Number(x.jumlah)||0)*(Number(x.harga)||0);
+      var vals=[i+1,tglPendek(x.tgl),x.dari||'',x.kode||'',(x.nama||'')+(x.merek?'\nMerek: '+x.merek:''),Number(x.jumlah)||0,Number(x.harga)||0,jh,x.sumber||'',x.ket||''];
+      vals.forEach(function(val,k){var cell=ws.getCell(r,k+1);cell.value=val;cell.border=BORDER;cell.alignment={vertical:'top',wrapText:true,horizontal:(k===0||k===8)?'center':(k>=5&&k<=7)?'right':'left'}});
+      ws.getCell(r,6).numFmt=QTY;ws.getCell(r,7).numFmt=RP;ws.getCell(r,8).numFmt=RP});
+    r++;ws.mergeCells(r,1,r,7);ws.getCell(r,1).value='TOTAL';ws.getCell(r,1).alignment={horizontal:'right'};ws.getCell(r,8).value=totalTerima();ws.getCell(r,8).numFmt=RP;
+    for(var i=1;i<=NC;i++){ws.getCell(r,i).border=BORDER;ws.getCell(r,i).font={bold:true}}
+    /* Tanda tangan */
+    function merge(row,a,b,val,f){if(a!==b)ws.mergeCells(row,a,row,b);var cc=ws.getCell(row,a);cc.value=val;cc.alignment={horizontal:'center',vertical:'top',wrapText:true};if(f)cc.font=f}
+    r+=2;merge(r,8,10,(v.kec||'................')+', '+(v.tgl?tglPanjang(v.tgl):'............................'));
+    r++;merge(r,3,3,'Ketua P2SP');merge(r,5,6,'Kepala Pelaksana');merge(r,8,10,'Sekretaris / Logistik');
+    r++;ws.getRow(r).height=64;
+    r++;[[3,3,v.kepsek],[5,6,v.p2sp],[8,10,v.kons]].forEach(function(x){merge(r,x[0],x[1],x[2]||'(...........................................)',x[2]?{bold:true,underline:true}:{bold:true})});
+    try{
+      var buf=await wb.xlsx.writeBuffer();
+      var blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download='Buku-Penerimaan-Barang.xlsx';
+      document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+      toast('File Excel diunduh.');
+    }catch(er){toast('Gagal membuat Excel: '+(er.message||er))}
+  }
+
+  /* ===== Buku Material (kartu stok) -> tabel buku_material =====
+     Baris: tanggal, no_urut_bpb, kode_item, nama_material, masuk, keluar, satuan, keterangan.
+     Sisa tidak disimpan: saldo berjalan per material (masuk - keluar), urut tanggal terlama. */
+  var BM=[],BMVIEW=[],T_BM=(CFG.TABEL&&CFG.TABEL.buku_material)||'buku_material',BMSQL='Tabel buku_material belum ada. Jalankan bukumaterial.sql di SQL Editor Supabase.';
+  function bmTgl(iso){var a=String(iso||'').split('-');return a.length===3?a[2]+'/'+a[1]+'/'+a[0]:esc(iso||'')}
+  function bmMat(r){return String(r.nama_material||'').trim().toLowerCase()}
+  function bmHitung(){ /* urut tanggal terlama -> id, lalu saldo berjalan per material */
+    var rows=BM.slice().sort(function(a,b){var x=String(a.tanggal||''),y=String(b.tanggal||'');return x<y?-1:x>y?1:(Number(a.id)||0)-(Number(b.id)||0)});
+    var saldo={};
+    rows.forEach(function(r){var k=bmMat(r);saldo[k]=(saldo[k]||0)+(Number(r.masuk)||0)-(Number(r.keluar)||0);r._sisa=saldo[k]});
+    return {rows:rows,saldo:saldo};
+  }
+  function bmRender(){
+    var h=bmHitung(),rows=h.rows,q=$('q').value.trim().toLowerCase(),fm=$('fMat').value;
+    var nama={};BM.forEach(function(r){nama[bmMat(r)]=r.nama_material});
+    var cur=fm,ks=Object.keys(nama).sort();
+    $('fMat').innerHTML='<option value="">Semua material</option>'+ks.map(function(k){return '<option value="'+esc(k)+'">'+esc(nama[k])+'</option>'}).join('');
+    $('fMat').value=nama[cur]!==undefined?cur:'';fm=$('fMat').value;
+    var list=rows.filter(function(r){return(!fm||bmMat(r)===fm)&&(!q||[r.nama_material,r.kode_item,r.no_urut_bpb,r.keterangan].join(' ').toLowerCase().indexOf(q)>-1)});
+    BMVIEW=list;
+    $('tbM').innerHTML=list.length?list.map(function(r,i){
+      var sat=esc(r.satuan||''),neg=r._sisa<0?' neg':'';
+      return '<tr><td class="c num">'+(i+1)+'</td><td class="c nw">'+bmTgl(r.tanggal)+'</td><td class="c">'+esc(r.no_urut_bpb||'—')+'</td>'
+        +'<td class="wrapc"><b>'+esc(r.nama_material)+'</b>'+(r.kode_item?'<small>'+esc(r.kode_item)+'</small>':'')+'</td>'
+        +'<td class="r num">'+(Number(r.masuk)?qty(r.masuk):'')+'</td><td class="c">'+(Number(r.masuk)?sat:'')+'</td>'
+        +'<td class="r num">'+(Number(r.keluar)?qty(r.keluar):'')+'</td><td class="c">'+(Number(r.keluar)?sat:'')+'</td>'
+        +'<td class="r num'+neg+'">'+qty(r._sisa)+'</td><td class="c">'+sat+'</td>'
+        +'<td class="wrapc">'+esc(r.keterangan||'')+'</td>'
+        +'<td class="c noprint nw"><button class="btn sm blue" type="button" data-upd="'+esc(r.id)+'">Update Keluar</button> <button class="btn sm del" type="button" data-del="'+esc(r.id)+'">Hapus</button></td></tr>'}).join('')
+      :'<tr class="empty"><td colspan="12">'+(BM.length?'Tidak ada catatan yang cocok dengan pencarian.':'Belum ada catatan material. Data masuk otomatis dari tombol Bayar Sekarang di Surat Pesanan.')+'</td></tr>';
+    $('sItem').textContent=ks.length;$('sCat').textContent=BM.length;
+    $('sWarn').textContent=ks.filter(function(k){return (h.saldo[k]||0)<=0}).length;
+  }
+  async function loadBM(){
+    if(!window.sb){BM=[];bmRender();return}
+    try{var r=await window.sb.from(T_BM).select('*').order('tanggal',{ascending:true}).order('id',{ascending:true});
+      if(r.error)throw r.error;BM=r.data||[];bmRender()}
+    catch(er){BM=[];bmRender();toast((er.status===404||er.code==='PGRST205'||er.code==='42P01')?BMSQL:'Gagal memuat Buku Material: '+(er.message||er))}
+  }
+  $('q').addEventListener('input',bmRender);$('fMat').addEventListener('change',bmRender);
+  $('tbM').addEventListener('click',async function(e){var b=e.target.closest('[data-del]');if(!b)return;
+    var r=BM.filter(function(x){return String(x.id)===b.dataset.del})[0];if(!r||!confirm('Hapus catatan "'+r.nama_material+'" tanggal '+bmTgl(r.tanggal)+'?'))return;
+    if(!window.sb)return toast('Koneksi Supabase belum aktif. Periksa config.js.');
+    var d=await window.sb.from(T_BM).delete().eq('id',r.id);if(d.error)return toast('Gagal menghapus: '+d.error.message);
+    BM=BM.filter(function(x){return x!==r});bmRender();toast('Catatan dihapus.')});
+
+  /* Modal Update Keluar: mengisi kolom keluar pada baris yang dipilih */
+  var mm=$('mMat'),mBusy=false,updRow=null;
+  function mClose(){mm.classList.remove('open');mm.setAttribute('aria-hidden','true');updRow=null}
+  function bmCek(id,kel){ /* simulasi saldo berjalan: tidak boleh minus di titik mana pun */
+    var rows=BM.slice().sort(function(a,b){var x=String(a.tanggal||''),y=String(b.tanggal||'');return x<y?-1:x>y?1:(Number(a.id)||0)-(Number(b.id)||0)}),saldo={},bad=null;
+    rows.forEach(function(r){var k=bmMat(r),keluar=String(r.id)===String(id)?kel:(Number(r.keluar)||0);saldo[k]=(saldo[k]||0)+(Number(r.masuk)||0)-keluar;if(saldo[k]<0&&!bad&&bmMat(r)===bmMat(BM.filter(function(z){return String(z.id)===String(id)})[0]))bad={tgl:r.tanggal,sisa:saldo[k]}});
+    return bad;
+  }
+  function mOpen(r){updRow=r;
+    $('fNama').value=r.nama_material+(r.kode_item?' ('+r.kode_item+')':'');$('fMasuk').value=qty(r.masuk)+' '+(r.satuan||'');
+    $('fKeluar').value=Number(r.keluar)||0;$('fKet').value=r.keterangan||'';$('fErr').classList.remove('show');
+    $('fHint').textContent='Isi jumlah material yang sudah dipakai/keluar ('+(r.satuan||'sesuai satuan')+'). Sisa dihitung otomatis.';
+    mm.classList.add('open');mm.setAttribute('aria-hidden','false');$('fKeluar').focus();$('fKeluar').select()}
+  $('mX').addEventListener('click',mClose);
+  mm.addEventListener('click',function(e){if(e.target===mm)mClose()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mm.classList.contains('open'))mClose()});
+  $('tbM').addEventListener('click',function(e){var b=e.target.closest('[data-upd]');if(!b)return;
+    var r=BM.filter(function(x){return String(x.id)===b.dataset.upd})[0];if(r)mOpen(r)});
+  $('mSave').addEventListener('click',async function(){
+    if(mBusy||!updRow)return;
+    var kel=parseFloat($('fKeluar').value),er=$('fErr');
+    function bad(t){er.textContent=t;er.classList.add('show')}
+    if(!(kel>=0))return bad('Keluar wajib diisi dengan angka 0 atau lebih.');
+    var c=bmCek(updRow.id,kel);if(c)return bad('Jumlah keluar melebihi stok yang tersedia (sisa menjadi '+qty(c.sisa)+' pada '+bmTgl(c.tgl)+').');
+    if(!window.sb)return bad('Koneksi Supabase belum aktif. Periksa config.js.');
+    mBusy=true;
+    try{var r=await window.sb.from(T_BM).update({keluar:kel,keterangan:$('fKet').value.trim()||null}).eq('id',updRow.id);
+      if(r.error)throw r.error;
+      var nm=updRow.nama_material;mClose();await loadBM();toast('Keluar "'+nm+'" diperbarui.')}
+    catch(ex){bad((ex.status===404||ex.code==='PGRST205'||ex.code==='42P01')?BMSQL:'Gagal menyimpan: '+(ex.message||ex))}
+    finally{mBusy=false}
+  });
+
+  /* Cetak Laporan Buku Material: sesuai pencarian/filter yang sedang tampil, tanpa kolom Aksi */
+  $('printM').addEventListener('click',function(){
+    if(!BMVIEW.length){toast('Belum ada data Buku Material untuk dicetak.');return}
+    var fm=$('fMat'),mt=fm.value?fm.options[fm.selectedIndex].text:'Semua material',q=$('q').value.trim(),d=new Date();
+    var tgl=d.getDate()+' '+['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][d.getMonth()]+' '+d.getFullYear();
+    var h='<h1>BUKU MATERIAL</h1><table class="idt"><tr><td>Material</td><td>: '+esc(mt)+'</td></tr>'+(q?'<tr><td>Pencarian</td><td>: '+esc(q)+'</td></tr>':'')+'<tr><td>Dicetak</td><td>: '+tgl+'</td></tr></table>'
+      +'<table class="rb"><thead><tr><th rowspan="2">No</th><th rowspan="2">Tanggal</th><th rowspan="2">No Urut BPB *)</th><th rowspan="2">Nama Material</th><th colspan="6">Material</th><th rowspan="2">Keterangan</th></tr>'
+      +'<tr><th>Masuk</th><th>Sat</th><th>Keluar</th><th>Sat</th><th>Sisa</th><th>Sat</th></tr></thead><tbody>';
+    BMVIEW.forEach(function(r,i){var sat=esc(r.satuan||'');
+      h+='<tr><td class="c">'+(i+1)+'</td><td class="c nw">'+bmTgl(r.tanggal)+'</td><td class="c">'+esc(r.no_urut_bpb||'')+'</td><td>'+esc(r.nama_material)+'</td>'
+        +'<td class="r">'+(Number(r.masuk)?qty(r.masuk):'')+'</td><td class="c">'+(Number(r.masuk)?sat:'')+'</td>'
+        +'<td class="r">'+(Number(r.keluar)?qty(r.keluar):'')+'</td><td class="c">'+(Number(r.keluar)?sat:'')+'</td>'
+        +'<td class="r">'+qty(r._sisa)+'</td><td class="c">'+sat+'</td><td>'+esc(r.keterangan||'')+'</td></tr>'});
+    h+='</tbody></table><p style="margin-top:8px;font-size:8.5pt">*) No Urut BPB = nomor urut Bukti Penerimaan Barang</p>';
+    $('cetakRab').innerHTML=h;
+    setTimeout(function(){window.print()},80);
+  });
+
+  bmRender();loadBM();loadP();
+})();
+</script>
+<script src="navbar-bendahara.js"></script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pengaturan Pajak — RevitBook</title>
+<link rel="icon" type="image/png" href="logo.png">
+<style>
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --text:#1d1d1f;--muted:#6e6e73;--accent:#0a7aff;--green:#28c840;--orange:#ff9f0a;--red:#ff453a;
+  --glass:rgba(255,255,255,.72);--card:rgba(255,255,255,.94);--line:rgba(0,0,0,.1);--bar:rgba(255,255,255,.6);--track:rgba(120,120,128,.16);
+  --field:rgba(255,255,255,.9);--head:rgba(120,120,128,.12);--row-hover:rgba(10,122,255,.06);
+  --wall:linear-gradient(135deg,#9cbcff 0%,#c4b0fb 40%,#f9c4de 72%,#fde3bd 100%);
+  --shadow:0 14px 40px rgba(30,30,80,.2),0 0 0 .5px rgba(0,0,0,.14);
+}
+@media (prefers-color-scheme:dark){:root{--text:#f5f5f7;--muted:#a1a1a6;--accent:#2f8bff;--glass:rgba(40,40,46,.7);--card:rgba(44,44,50,.96);
+  --line:rgba(255,255,255,.12);--bar:rgba(20,20,26,.55);--track:rgba(255,255,255,.14);--field:rgba(30,30,36,.85);--head:rgba(255,255,255,.08);--row-hover:rgba(47,139,255,.12);
+  --wall:linear-gradient(135deg,#1e2a5a 0%,#3b2a6e 40%,#6b2d5c 75%,#7a4a3a 100%);--shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 .5px rgba(255,255,255,.14)}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden}
+body{font-family:var(--font);color:var(--text);background:var(--wall) fixed;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+
+/* Navbar */
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:8px 20px;padding-top:calc(8px + env(safe-area-inset-top));
+  background:var(--bar);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-bottom:.5px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;min-width:0}
+.sch-logo{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;overflow:hidden;
+  background:linear-gradient(160deg,#4da3ff,#0a5fe0);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.22)}
+.sch-logo svg{width:20px;height:20px}
+.sch-logo img{width:100%;height:100%;object-fit:contain}
+.sch-name{display:block;min-width:0;line-height:1.2}
+.sch-name b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch-name small{display:block;font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){.sch-name small{display:none}.sch-name b{font-size:13px}}
+
+/* Layout */
+.wrap{max-width:none;margin:0;padding:22px min(150px,12vw)}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px;margin-bottom:18px}
+h1{font-size:clamp(26px,4.5vw,36px);letter-spacing:-.025em;line-height:1.1}
+.head p{color:var(--muted);font-size:14px;margin-top:4px}
+.chip{font-size:13px;font-weight:600;padding:6px 14px;border-radius:99px;background:var(--glass);box-shadow:0 0 0 .5px var(--line)}
+.panel{background:var(--glass);backdrop-filter:saturate(180%) blur(30px);-webkit-backdrop-filter:saturate(180%) blur(30px);border-radius:16px;box-shadow:var(--shadow)}
+
+.banner{display:none;margin-bottom:16px;padding:12px 16px;border-radius:14px;font-size:13.5px;background:rgba(255,159,10,.18);box-shadow:0 0 0 .5px rgba(255,159,10,.6)}
+.banner.on{display:block}
+.banner code{font-size:12.5px;padding:1px 6px;border-radius:6px;background:var(--track)}
+
+.tools{display:flex;gap:10px;margin-bottom:14px}
+.search{position:relative;flex:1;max-width:420px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted);pointer-events:none}
+.search input{padding-left:38px}
+
+/* Form controls */
+label{font-size:13px;font-weight:600}
+label i{color:var(--red);font-style:normal}
+input[type=text],textarea{
+  width:100%;font:inherit;font-size:15px;color:var(--text);padding:11px 13px;border-radius:12px;border:0;background:var(--field);
+  box-shadow:0 0 0 .5px var(--line);transition:box-shadow .15s}
+textarea{resize:vertical;min-height:130px}
+input:focus,textarea:focus{outline:none;box-shadow:0 0 0 2.5px var(--accent)}
+input.bad,textarea.bad{box-shadow:0 0 0 2px var(--red)}
+.f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.hint{font-size:12px;color:var(--muted)}
+.err{font-size:12px;color:var(--red);display:none}
+.err.on{display:block}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;background:var(--track);transition:transform .15s,background .15s,opacity .15s}
+.btn:hover{background:rgba(120,120,128,.28);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.pri{color:#fff;background:linear-gradient(160deg,#4da3ff,#0a5fe0);box-shadow:0 4px 12px rgba(10,98,224,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.pri:hover{background:linear-gradient(160deg,#5aaaff,#0a6af0)}
+.btn.danger{color:#fff;background:linear-gradient(160deg,#ff7a6e,#e0301f);box-shadow:0 4px 12px rgba(224,48,31,.35),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.danger:hover{background:linear-gradient(160deg,#ff877c,#ea3a29)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+
+/* Tabel */
+.tbl-box{overflow:hidden}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:14px 16px;text-align:left;vertical-align:top;font-size:14px}
+thead th{position:sticky;top:0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--head);white-space:nowrap}
+tbody tr{border-top:.5px solid var(--line);transition:background .15s}
+tbody tr:hover{background:var(--row-hover)}
+td.id{width:84px;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+td.kode{width:210px;font-weight:700}
+td.kode span{display:inline-block;padding:4px 11px;border-radius:99px;font-size:13px;color:var(--accent);background:rgba(10,122,255,.12)}
+td.desk{white-space:pre-line;line-height:1.55}
+th.pct,td.pct{width:130px;text-align:center;white-space:nowrap}
+td.pct span{display:inline-block;padding:4px 11px;border-radius:99px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#1fa23c;background:rgba(40,200,64,.16)}
+th.aksi,td.aksi{width:110px;text-align:center;white-space:nowrap}
+.ibtn{width:36px;height:36px;border-radius:10px;display:inline-grid;place-items:center;transition:background .15s,transform .15s}
+.ibtn svg{width:18px;height:18px}
+.ibtn.edit{color:var(--orange)}.ibtn.edit:hover{background:rgba(255,159,10,.18)}
+.ibtn.del{color:var(--red)}.ibtn.del:hover{background:rgba(255,69,58,.16)}
+.ibtn:active{transform:scale(.92)}
+.empty{padding:44px 16px;text-align:center;color:var(--muted);font-size:14px}
+.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+
+/* Modal */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.4);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.open .scrim{opacity:1;visibility:visible}
+.modal{position:fixed;left:50%;top:50%;z-index:50;width:min(560px,calc(100% - 28px));max-height:90vh;overflow:auto;padding:20px;border-radius:24px;
+  background:var(--card);backdrop-filter:saturate(180%) blur(30px);-webkit-backdrop-filter:saturate(180%) blur(30px);box-shadow:var(--shadow);
+  transform:translate(-50%,-46%) scale(.93);opacity:0;visibility:hidden;transition:transform .32s cubic-bezier(.2,.85,.25,1),opacity .22s,visibility .22s}
+.modal.on{transform:translate(-50%,-50%) scale(1);opacity:1;visibility:visible}
+.modal.small{width:min(400px,calc(100% - 28px));text-align:center}
+.mh{position:relative;display:flex;align-items:center;min-height:36px;margin-bottom:16px;padding-right:44px}
+.mh h2{font-size:20px;letter-spacing:-.01em}
+.x{position:absolute;right:0;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(120,120,128,.2);color:var(--muted);transition:background .15s}
+.x:hover{background:rgba(120,120,128,.34);color:var(--text)}
+.x svg{width:16px;height:16px}
+.macts{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.small .macts{justify-content:center;margin-top:18px}
+.warn-ic{width:56px;height:56px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;color:var(--red);background:rgba(255,69,58,.15)}
+.warn-ic svg{width:28px;height:28px}
+.small h2{font-size:19px;margin-bottom:6px}
+.small p{font-size:14px;color:var(--muted)}
+.small p b{color:var(--text)}
+
+.toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  max-width:min(92vw,460px);padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;color:#fff;background:rgba(24,24,30,.94);
+  box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .25s,transform .25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.ok{background:rgba(24,140,60,.96)}.toast.no{background:rgba(200,40,40,.96)}
+
+/* Dock */
+.dock{position:fixed!important;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:center;padding:0 12px;pointer-events:none;transform:translateZ(0)}
+.dock nav{--text:#f5f5f7;--track:rgba(255,255,255,.16);color:var(--text);display:flex;justify-content:center;gap:6px;padding:8px 12px;pointer-events:auto;
+  background:rgba(24,24,30,.9);backdrop-filter:saturate(160%) blur(20px);-webkit-backdrop-filter:saturate(160%) blur(20px);
+  border:.5px solid rgba(255,255,255,.16);border-radius:32px;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)}
+.d{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:92px;max-width:104px;padding:8px 6px;border-radius:16px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;transition:background .15s,transform .15s}
+.d:hover{background:var(--track);transform:translateY(-3px)}
+.d .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.35)}
+.d .ic svg{width:21px;height:21px}
+
+.print-head{display:none}
+
+@media (max-width:520px){.wrap{padding:16px 8px}.nav{padding-left:8px;padding-right:8px}.d{min-width:70px;max-width:none;font-size:11px}.macts .btn{flex:1}th,td{padding:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Transisi antar halaman */
+@view-transition{navigation:auto}
+.nav{view-transition-name:pt-nav}
+.dock{view-transition-name:pt-dock}
+@keyframes pt-out{to{opacity:0;transform:translateY(-8px) scale(.995)}}
+@keyframes pt-in{from{opacity:0;transform:translateY(12px) scale(.997)}}
+::view-transition-group(*){animation-duration:.35s}
+::view-transition-old(root){animation:.2s cubic-bezier(.4,0,1,1) both pt-out}
+::view-transition-new(root){animation:.4s cubic-bezier(.2,.8,.2,1) both pt-in}
+.pt-fb .wrap{animation:pt-in .4s cubic-bezier(.2,.8,.2,1) both}
+.pt-fb.pt-leave .wrap,.pt-fb.pt-leave .dock{opacity:0;transform:translateY(-8px);transition:opacity .2s ease,transform .2s ease}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(root),::view-transition-new(root),.pt-fb .wrap{animation:none!important}}
+
+/* Cetak: hanya judul dan tabel, tanpa tombol aksi */
+@media print{
+  :root{--text:#000;--muted:#444;--line:#999;--head:#eee;--glass:#fff;--card:#fff}
+  @page{margin:16mm 14mm}
+  html,body{background:#fff!important;padding:0!important;min-height:0}
+  .nav,.dock,.tools,.banner,.toast,.scrim,.modal,.head,.chip{display:none!important}
+  .wrap{padding:0!important}
+  .panel{box-shadow:none!important;background:#fff!important;backdrop-filter:none!important;border-radius:0}
+  .print-head{display:block;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid #000}
+  .print-head h1{font-size:20px;letter-spacing:0}
+  .print-head p{font-size:12px;color:#333;margin-top:2px}
+  .tbl-scroll{overflow:visible}
+  table{min-width:0}
+  th,td{border:1px solid #999;padding:7px 9px;font-size:12px}
+  thead th{position:static;background:#eee!important;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  thead{display:table-header-group}
+  tr{break-inside:avoid}
+  td.kode span,td.pct span{padding:0;background:none!important;color:#000}
+  th.aksi,td.aksi{display:none!important}
+  .empty{padding:20px}
+}
+</style>
+<script>if(!('PageSwapEvent' in window))document.documentElement.classList.add('pt-fb');</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="brand">
+    <span class="sch-logo" id="navLogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></svg></span>
+    <span class="sch-name"><b id="navName">Pengaturan Pajak</b><small id="navSub">RevitBook</small></span>
+  </div>
+</header>
+
+<main class="wrap" id="root">
+  <div class="head">
+    <div><h1>Pengaturan Pajak</h1><p>Daftar jenis pajak beserta deskripsinya</p></div>
+    <span class="chip" id="count">Memuat data…</span>
+  </div>
+
+  <div class="banner" id="banner">
+    <b>Koneksi Supabase belum aktif.</b> Pastikan <code>config.js</code> berada satu folder dengan halaman ini dan terisi dengan benar, lalu muat ulang.
+  </div>
+
+  <!-- Judul khusus cetak -->
+  <div class="print-head">
+    <h1>Daftar Pajak</h1>
+    <p id="prSchool"></p>
+    <p id="prDate"></p>
+  </div>
+
+  <div class="tools">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="text" id="q" placeholder="Cari kode atau deskripsi pajak…" aria-label="Cari pajak" autocomplete="off">
+    </div>
+  </div>
+
+  <section class="panel tbl-box">
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>ID Data</th><th>Kode Pajak</th><th>Deskripsi Pajak</th><th class="pct">Besaran (%)</th><th class="aksi">Aksi</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Dock -->
+<div class="dock">
+  <nav aria-label="Menu utama">
+    <a class="d" href="adminutama.html"><span class="ic" style="background:linear-gradient(160deg,#4da3ff,#0a5fe0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></span>Beranda</a>
+    <button class="d" id="btnInput" type="button" aria-haspopup="dialog"><span class="ic" style="background:linear-gradient(160deg,#5be37a,#1fa23c)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Input Pajak</button>
+    <button class="d" id="btnPrint" type="button"><span class="ic" style="background:linear-gradient(160deg,#c084fc,#7c3aed)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2M7 14h10v7H7z"/></svg></span>Cetak</button>
+  </nav>
+</div>
+
+<!-- Modal input / edit -->
+<div class="scrim" id="scrim"></div>
+<section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-hidden="true">
+  <div class="mh">
+    <h2 id="mTitle">Input Pajak</h2>
+    <button class="x" type="button" id="mClose" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="f">
+    <label for="kode_pajak">Kode Pajak <i>*</i></label>
+    <input type="text" id="kode_pajak" maxlength="60" placeholder="Contoh: PPh Pasal 21" autocomplete="off">
+    <span class="err" id="eKode">Kode pajak wajib diisi.</span>
+  </div>
+  <div class="f">
+    <label for="deskripsi_pajak">Deskripsi Pajak <i>*</i></label>
+    <textarea id="deskripsi_pajak" maxlength="1000" placeholder="Contoh: Dikenakan atas imbalan/honorarium/upah kepada orang pribadi (seperti tukang/pekerja harian, narasumber/honor kegiatan, atau panitia/pegawai) sesuai status wajib pajak, golongan (bila PNS), dan tarif yang berlaku."></textarea>
+    <span class="hint" id="descCount">0 / 1000</span>
+    <span class="err" id="eDesk">Deskripsi pajak wajib diisi.</span>
+  </div>
+  <div class="f">
+    <label for="besaran_pajak">Besaran Pajak (%) <i>*</i></label>
+    <input type="text" id="besaran_pajak" inputmode="decimal" maxlength="6" placeholder="Contoh: 2,5" autocomplete="off">
+    <span class="hint">Isi angka 0–100, boleh desimal maksimal 2 digit (contoh: 5 atau 2,5).</span>
+    <span class="err" id="eBes">Besaran pajak harus angka 0–100 (maksimal 2 digit desimal).</span>
+  </div>
+  <div class="macts">
+    <button class="btn" type="button" id="mCancel">Batal</button>
+    <button class="btn pri" type="button" id="mSave"><span id="mSaveTxt">Simpan</span></button>
+  </div>
+</section>
+
+<!-- Modal konfirmasi hapus -->
+<section class="modal small" id="modalDel" role="alertdialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
+  <div class="warn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div>
+  <h2 id="dTitle">Hapus data pajak?</h2>
+  <p>Data <b id="dName"></b> akan dihapus permanen dan tidak bisa dikembalikan.</p>
+  <div class="macts">
+    <button class="btn" type="button" id="dCancel">Batal</button>
+    <button class="btn danger" type="button" id="dOk"><span id="dOkTxt">Hapus</span></button>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="navbar-kepsek.js"></script>
+<script>
+(function(){
+  var CFG = window.APP_CONFIG || {};
+  var TABEL = (CFG.TABEL && CFG.TABEL.daftar_pajak) || 'daftar_pajak';
+  var TABEL_ID = (CFG.TABEL && CFG.TABEL.identitas_program) || 'identitas_program';
+  var sb = window.sb || null;
+  var $ = function(id){return document.getElementById(id)};
+  var esc = function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+
+  var ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
+  var ICON_DEL  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+
+  var fmtPct = function(n){ return Number(n == null ? 0 : n).toLocaleString('id-ID', {maximumFractionDigits:2}); };
+  var parsePct = function(t){
+    t = String(t || '').trim().replace(',', '.');
+    if (!/^\d{1,3}(\.\d{1,2})?$/.test(t)) return null;
+    var n = parseFloat(t); return (n >= 0 && n <= 100) ? n : null;
+  };
+
+  var rows = [], editId = null, delRow = null, current = null, opener = null, loaded = false;
+
+  function toast(msg, kind){
+    var t = $('toast'); t.textContent = msg; t.className = 'toast on ' + (kind || '');
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.className = 'toast'; }, 3800);
+  }
+
+  /* ---------- Navbar: nama & logo sekolah dari Identitas Program ---------- */
+  async function loadBrand(){
+    if (!sb) return;
+    try{
+      var r = await sb.from(TABEL_ID).select('nama_sekolah,logo_url').order('created_at',{ascending:true}).limit(1).maybeSingle();
+      if (r.error || !r.data) return;
+      if (r.data.nama_sekolah){ $('navName').textContent = r.data.nama_sekolah; $('navSub').textContent = 'Pengaturan Pajak'; $('prSchool').textContent = r.data.nama_sekolah; }
+      if (r.data.logo_url){
+        var el = $('navLogo'), img = new Image(); img.alt = '';
+        img.onload = function(){ el.innerHTML = ''; el.appendChild(img); };
+        img.src = r.data.logo_url;
+      }
+    }catch(e){}
+  }
+
+  /* ---------- Tabel ---------- */
+  function filtered(){
+    var q = $('q').value.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter(function(r){ return (r.kode_pajak + ' ' + r.deskripsi_pajak + ' ' + fmtPct(r.besaran_pajak) + '%').toLowerCase().indexOf(q) > -1; });
+  }
+  function render(){
+    var list = filtered(), tb = $('tbody'), em = $('empty');
+    tb.innerHTML = list.map(function(r){
+      return '<tr data-id="' + r.id + '">' +
+        '<td class="id">' + r.id + '</td>' +
+        '<td class="kode"><span>' + esc(r.kode_pajak) + '</span></td>' +
+        '<td class="desk">' + esc(r.deskripsi_pajak) + '</td>' +
+        '<td class="pct"><span>' + fmtPct(r.besaran_pajak) + '%</span></td>' +
+        '<td class="aksi">' +
+          '<button class="ibtn edit" type="button" data-act="edit" data-id="' + r.id + '" title="Ubah" aria-label="Ubah ' + esc(r.kode_pajak) + '">' + ICON_EDIT + '</button>' +
+          '<button class="ibtn del" type="button" data-act="del" data-id="' + r.id + '" title="Hapus" aria-label="Hapus ' + esc(r.kode_pajak) + '">' + ICON_DEL + '</button>' +
+        '</td></tr>';
+    }).join('');
+    if (!list.length && loaded){
+      em.hidden = false;
+      em.innerHTML = rows.length ? '<b>Tidak ditemukan</b>Tidak ada pajak yang cocok dengan pencarian.' : '<b>Belum ada data pajak</b>Tekan “Input Pajak” di bawah untuk menambahkan.';
+    } else em.hidden = true;
+    $('count').textContent = loaded ? (q_active() ? list.length + ' dari ' + rows.length + ' pajak' : rows.length + ' pajak') : 'Memuat data…';
+  }
+  function q_active(){ return !!$('q').value.trim(); }
+
+  async function load(){
+    if (!sb){ $('banner').classList.add('on'); $('count').textContent = 'Belum terhubung'; return; }
+    var r = await sb.from(TABEL).select('*').order('id', {ascending:true});
+    if (r.error){ $('count').textContent = 'Gagal memuat'; toast('Gagal memuat data: ' + r.error.message, 'no'); return; }
+    rows = r.data || []; loaded = true; render();
+  }
+
+  /* ---------- Modal ---------- */
+  function openModal(m, trigger, focusEl){
+    if (current) return;
+    current = m; opener = trigger || null;
+    document.body.classList.add('open');
+    m.classList.add('on'); m.setAttribute('aria-hidden','false');
+    setTimeout(function(){ if (focusEl) focusEl.focus(); }, 60);
+  }
+  function closeModal(){
+    if (!current) return;
+    document.body.classList.remove('open');
+    current.classList.remove('on'); current.setAttribute('aria-hidden','true');
+    current = null; if (opener && opener.focus) opener.focus(); opener = null;
+  }
+  function resetErr(){
+    ['kode_pajak','deskripsi_pajak','besaran_pajak'].forEach(function(k){ $(k).classList.remove('bad'); });
+    $('eKode').classList.remove('on'); $('eDesk').classList.remove('on'); $('eBes').classList.remove('on');
+  }
+  function countDesc(){ $('descCount').textContent = $('deskripsi_pajak').value.length + ' / 1000'; }
+
+  function openInput(trigger){
+    editId = null; $('mTitle').textContent = 'Input Pajak'; $('mSaveTxt').textContent = 'Simpan';
+    $('kode_pajak').value = ''; $('deskripsi_pajak').value = ''; $('besaran_pajak').value = ''; resetErr(); countDesc();
+    openModal($('modal'), trigger, $('kode_pajak'));
+  }
+  function openEdit(row, trigger){
+    editId = row.id; $('mTitle').textContent = 'Ubah Data Pajak'; $('mSaveTxt').textContent = 'Simpan Perubahan';
+    $('kode_pajak').value = row.kode_pajak; $('deskripsi_pajak').value = row.deskripsi_pajak; $('besaran_pajak').value = String(row.besaran_pajak == null ? '' : row.besaran_pajak).replace('.', ','); resetErr(); countDesc();
+    openModal($('modal'), trigger, $('kode_pajak'));
+  }
+  function openDelete(row, trigger){
+    delRow = row; $('dName').textContent = row.kode_pajak;
+    openModal($('modalDel'), trigger, $('dCancel'));
+  }
+
+  async function save(){
+    if (!sb){ toast('Koneksi Supabase belum aktif. Periksa config.js.', 'no'); return; }
+    var kode = $('kode_pajak').value.trim(), desk = $('deskripsi_pajak').value.trim(), ok = true;
+    resetErr();
+    if (!kode){ $('kode_pajak').classList.add('bad'); $('eKode').classList.add('on'); ok = false; }
+    if (!desk){ $('deskripsi_pajak').classList.add('bad'); $('eDesk').classList.add('on'); if (ok) $('deskripsi_pajak').focus(); ok = false; }
+    var bes = parsePct($('besaran_pajak').value);
+    if (bes === null){ $('besaran_pajak').classList.add('bad'); $('eBes').classList.add('on'); if (ok) $('besaran_pajak').focus(); ok = false; }
+    if (!ok){ if (!kode) $('kode_pajak').focus(); return; }
+
+    var btn = $('mSave'); btn.disabled = true; var old = $('mSaveTxt').textContent; $('mSaveTxt').textContent = 'Menyimpan…';
+    try{
+      var payload = { kode_pajak:kode, deskripsi_pajak:desk, besaran_pajak:bes };
+      var q = editId ? sb.from(TABEL).update(payload).eq('id', editId) : sb.from(TABEL).insert(payload);
+      var r = await q.select().single();
+      if (r.error){
+        if (r.error.code === '23505') throw new Error('Kode pajak “' + kode + '” sudah ada.');
+        throw new Error(r.error.message);
+      }
+      var wasEdit = !!editId;
+      closeModal(); await load();
+      toast(wasEdit ? 'Data pajak berhasil diperbarui.' : 'Data pajak berhasil ditambahkan.', 'ok');
+    }catch(e){
+      toast(e.message || 'Gagal menyimpan.', 'no');
+    }finally{
+      btn.disabled = false; $('mSaveTxt').textContent = old;
+    }
+  }
+
+  async function remove(){
+    if (!delRow) return;
+    var btn = $('dOk'); btn.disabled = true; $('dOkTxt').textContent = 'Menghapus…';
+    try{
+      var r = await sb.from(TABEL).delete().eq('id', delRow.id);
+      if (r.error) throw new Error(r.error.message);
+      delRow = null; closeModal(); await load();
+      toast('Data pajak berhasil dihapus.', 'ok');
+    }catch(e){
+      toast(e.message || 'Gagal menghapus.', 'no');
+    }finally{
+      btn.disabled = false; $('dOkTxt').textContent = 'Hapus';
+    }
+  }
+
+  /* ---------- Cetak ---------- */
+  function printNow(){
+    if (!rows.length){ toast('Belum ada data untuk dicetak.', 'no'); return; }
+    $('prDate').textContent = 'Dicetak: ' + new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
+    window.print();
+  }
+
+  /* ---------- Event ---------- */
+  $('btnInput').addEventListener('click', function(){ openInput(this); });
+  $('btnPrint').addEventListener('click', printNow);
+  $('mSave').addEventListener('click', save);
+  $('mCancel').addEventListener('click', closeModal);
+  $('mClose').addEventListener('click', closeModal);
+  $('dCancel').addEventListener('click', closeModal);
+  $('dOk').addEventListener('click', remove);
+  $('scrim').addEventListener('click', closeModal);
+  $('q').addEventListener('input', render);
+  $('deskripsi_pajak').addEventListener('input', function(){ this.classList.remove('bad'); $('eDesk').classList.remove('on'); countDesc(); });
+  $('besaran_pajak').addEventListener('input', function(){ this.value = this.value.replace(/[^0-9.,]/g, ''); this.classList.remove('bad'); $('eBes').classList.remove('on'); });
+  $('besaran_pajak').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); save(); } });
+  $('kode_pajak').addEventListener('input', function(){ this.classList.remove('bad'); $('eKode').classList.remove('on'); });
+  $('kode_pajak').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); $('deskripsi_pajak').focus(); } });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closeModal();
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && current === $('modal')) save();
+  });
+  $('tbody').addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return;
+    var id = Number(b.dataset.id), row = rows.filter(function(r){ return r.id === id; })[0]; if (!row) return;
+    if (b.dataset.act === 'edit') openEdit(row, b); else openDelete(row, b);
+  });
+
+  loadBrand(); load();
+})();
+</script>
+<script>
+/* Fallback transisi untuk browser tanpa dukungan View Transitions */
+(function(){
+  var h=document.documentElement;
+  if(!h.classList.contains('pt-fb'))return;
+  window.addEventListener('pageshow',function(e){if(e.persisted)h.classList.remove('pt-leave')});
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    if(a.target&&a.target!=='_self')return;
+    var u=new URL(a.href,location.href);
+    if(u.origin!==location.origin||(u.pathname===location.pathname&&u.search===location.search))return;
+    if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    e.preventDefault();h.classList.add('pt-leave');
+    setTimeout(function(){location.href=a.href},220);
+  });
+})();
+</script>
+</body>
+</html>

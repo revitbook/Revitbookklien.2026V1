@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Progres Kegiatan — RevitBook</title>
+<link rel="icon" type="image/png" href="logo.png">
+<style>
+:root{
+  color-scheme:light;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --text:#1d1d1f;--muted:#6e6e73;--accent:#0a7aff;--green:#1fa23c;--orange:#e0840a;--red:#e0372c;
+  --card:rgba(255,255,255,.88);--line:rgba(0,0,0,.1);--bar:rgba(255,255,255,.6);--track:rgba(120,120,128,.16);
+  --wall:linear-gradient(135deg,#9cbcff 0%,#c4b0fb 40%,#f9c4de 72%,#fde3bd 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--text);background:var(--wall) fixed;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:8px 20px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--bar);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-bottom:.5px solid var(--line)}
+.logo{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#ffb454,#f0780a);box-shadow:0 3px 8px rgba(240,120,10,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.logo svg{width:20px;height:20px}
+.nm b{display:block;font-size:14px;letter-spacing:-.01em;line-height:1.2}.nm small{display:block;font-size:11px;color:var(--muted)}
+.wrap{padding:22px min(150px,12vw)}
+h1{font-size:26px;letter-spacing:-.02em;line-height:1.2}
+.lead{color:var(--muted);font-size:14px;margin:4px 0 18px}
+.panel{background:var(--card);border-radius:18px;box-shadow:0 0 0 .5px var(--line);overflow:hidden}
+
+/* Ringkasan proyek */
+.hero{display:flex;align-items:center;gap:20px;padding:18px;margin-bottom:16px;background:var(--card);border-radius:18px;box-shadow:0 0 0 .5px var(--line)}
+.ring{--p:0;flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c,var(--accent)) calc(var(--p)*1%),var(--track) 0)}
+.ring span{width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero h2{font-size:17px;letter-spacing:-.01em}.hero p{font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.stat small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.stat b{font-size:18px;font-variant-numeric:tabular-nums}
+
+/* Toolbar */
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;border-bottom:.5px solid var(--line)}
+.in{font:inherit;font-size:14px;color:var(--text);padding:9px 11px;min-height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.95);box-shadow:0 0 0 .5px var(--line),inset 0 1px 2px rgba(0,0,0,.06)}
+.grow{flex:1;min-width:180px}
+.btn{font-size:14px;font-weight:600;padding:9px 18px;min-height:40px;border-radius:10px;background:var(--track);transition:background-color .18s,color .18s,transform .12s}
+.btn:hover{background:rgba(10,122,255,.16);color:var(--accent)}.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+
+/* Kartu kegiatan */
+.list{display:grid;gap:10px;padding:12px}
+details.k{background:#fff;border-radius:14px;box-shadow:0 0 0 .5px var(--line)}
+details.k summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;padding:14px 16px}
+details.k summary::-webkit-details-marker{display:none}
+.kt b{font-size:15px}.kt small{display:block;font-size:12px;color:var(--muted)}
+.pct{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:right}
+.bar{grid-column:1/-1;height:10px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--c,var(--accent));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.meta{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.sd{display:inline-block;font-size:12px;font-weight:700;padding:3px 11px;border-radius:99px;background:rgba(120,120,128,.16);color:#555}
+.sd.b{background:rgba(10,122,255,.14);color:#0a5fc4}.sd.s{background:rgba(31,162,60,.15);color:#18802f}.sd.w{background:rgba(224,132,10,.16);color:#a85f00}
+.tw{overflow-x:auto;padding:0 16px 14px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th,td{padding:8px 10px;text-align:left;border-bottom:.5px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600}
+.r{text-align:right;font-variant-numeric:tabular-nums}.over{color:var(--orange);font-weight:700}
+td .bar{height:7px;min-width:90px}
+.its{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;padding:0 16px 14px}
+.it{display:flex;gap:14px;align-items:center;padding:12px;border-radius:12px;background:rgba(120,120,128,.07)}
+.pie{--p:0;--c:var(--accent);flex:none;width:80px;height:80px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#d1d1d6 0);box-shadow:0 0 0 3px #fff,0 0 0 3.5px var(--line)}
+.ib{min-width:0}.ib b{display:block;font-size:14px}.ib small{display:block;font-size:12px;color:var(--muted)}
+.lg{display:grid;gap:2px;font-size:12px;margin:5px 0}.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.empty{text-align:center;color:var(--muted);padding:34px 16px;font-size:14px}
+.inote{font-size:12px;color:var(--muted);padding:0 16px 14px}.inote.top{padding:12px 16px 0}
+
+/* Dock */
+.dock{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:center;padding:0 12px;pointer-events:none}
+.dock nav{display:flex;gap:6px;padding:8px 12px;max-width:100%;overflow-x:auto;pointer-events:auto;background:rgba(255,255,255,.5);backdrop-filter:saturate(180%) blur(28px);-webkit-backdrop-filter:saturate(180%) blur(28px);border:.5px solid rgba(255,255,255,.6);border-radius:26px;box-shadow:0 10px 30px rgba(30,30,80,.22),inset 0 1px 0 rgba(255,255,255,.7)}
+.d{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:92px;max-width:150px;padding:8px 12px;border-radius:16px;font-size:12px;font-weight:600;line-height:1.25;text-align:center;transition:background .15s,transform .15s}
+.d:hover{background:var(--track);transform:translateY(-3px)}.d[aria-current="page"]{background:var(--track)}
+.d .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.35)}
+.d .ic svg{width:21px;height:21px}
+.toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:60;background:rgba(24,24,32,.95);color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:720px){.wrap{padding:18px 14px}.hero{flex-direction:column;align-items:flex-start}.stats{grid-template-columns:1fr 1fr 1fr;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16V10M12 16V5M18 16v-8"/></svg></span>
+  <span class="nm"><b>Progres Kegiatan</b><small>Progres dari pemakaian material</small></span>
+</header>
+
+<main class="wrap">
+  <h1>Progres Kegiatan</h1>
+  <p class="lead">Progres dihitung otomatis: semakin banyak material kegiatan yang keluar dari stok (Buku Material), semakin besar persentasenya terhadap kebutuhan di RAB.</p>
+
+  <section class="hero" aria-label="Ringkasan proyek">
+    <div class="ring" id="ring" role="img" aria-label="Progres keseluruhan"><span id="ringT">0%</span></div>
+    <div style="flex:1;min-width:0">
+      <h2 id="hProg">Memuat…</h2>
+      <p id="hGiat"></p>
+      <div class="stats">
+        <div class="stat"><small>Kegiatan</small><b id="sK">0</b></div>
+        <div class="stat"><small>Berjalan</small><b id="sB">0</b></div>
+        <div class="stat"><small>Selesai</small><b id="sS">0</b></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="panel">
+    <div class="tools">
+      <input class="in grow" id="q" type="search" placeholder="Cari kegiatan atau material" aria-label="Cari kegiatan" autocomplete="off">
+      <select class="in" id="fSt" aria-label="Filter status">
+        <option value="">Semua status</option><option value="0">Belum mulai</option><option value="1">Berjalan</option><option value="2">Selesai</option>
+      </select>
+      <select class="in" id="fBobot" aria-label="Cara hitung bobot">
+        <option value="biaya">Bobot: nilai RAB</option><option value="rata">Bobot: sama rata</option>
+      </select>
+      <button class="btn" type="button" id="bRef">Muat ulang</button>
+    </div>
+    <p class="inote top" id="note"></p>
+    <div class="list" id="list"><div class="empty">Memuat data…</div></div>
+  </div>
+</main>
+
+<div class="dock">
+  <nav aria-label="Menu halaman">
+    <a class="d" href="adminbendahara.html"><span class="ic" style="background:linear-gradient(160deg,#4da3ff,#0a5fe0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></svg></span>Beranda</a>
+    <a class="d" href="buku-material.html#rab"><span class="ic" style="background:linear-gradient(160deg,#5be37a,#1fa23c)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg></span>Analisis Kebutuhan Material &amp; RAB</a>
+    <a class="d" href="buku-material.html#buku"><span class="ic" style="background:linear-gradient(160deg,#ffb454,#f0780a)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/></svg></span>Buku Material</a>
+    <a class="d" href="progres-kegiatan.html" aria-current="page"><span class="ic" style="background:linear-gradient(160deg,#b78cff,#7a3cf0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16V10M12 16V5M18 16v-8"/></svg></span>Progres Kegiatan</a>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},CFG=window.APP_CONFIG||{},TB=CFG.TABEL||{},tm;
+  var T_P=TB.rab_pekerjaan||'rab_pekerjaan',T_BM=TB.buku_material||'buku_material',T_ID=TB.identitas_program||'identitas_program';
+  var PK=[],BM=[],HASIL=[];
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function qty(n){return (+n||0).toLocaleString('id-ID',{maximumFractionDigits:2})}
+  function pc(n){return (+n||0).toLocaleString('id-ID',{maximumFractionDigits:1})+'%'}
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('show')},3500)}
+  function warna(p){return p>=100?'#1fa23c':p>0?'#0a7aff':'#8e8e93'}
+  function status(p){return p>=100?2:p>0?1:0}
+  var ST=[['','Belum mulai'],['b','Berjalan'],['s','Selesai']];
+  function nm(s){return String(s||'').trim().toLowerCase()}
+  function missing(e){return e&&(e.status===404||/42P01|PGRST205|does not exist|schema cache/.test((e.code||'')+(e.message||'')))}
+
+  /* ===== Hitung progres =====
+     Pemakaian per item RAB = jumlah "keluar" di buku_material.
+     1) dicocokkan lewat kode_item (mis. JK-001.001) -> tepat per kegiatan.
+     2) baris tanpa kode_item yang cocok dicocokkan lewat nama material, lalu
+        dibagikan berurutan ke item RAB bernama sama (kegiatan lebih awal dulu). */
+  function hitung(){
+    var kodeAda={},byKode={},pool={},mode=$('fBobot').value;
+    PK.forEach(function(p){(p.rab_item_material||[]).forEach(function(i){if(i.kode_item)kodeAda[i.kode_item]=1})});
+    BM.forEach(function(r){
+      var kel=+r.keluar||0,k=String(r.kode_item||'').trim();if(!kel)return;
+      if(k&&kodeAda[k])byKode[k]=(byKode[k]||0)+kel;else pool[nm(r.nama_material)]=(pool[nm(r.nama_material)]||0)+kel;
+    });
+    HASIL=PK.map(function(p){
+      var items=(p.rab_item_material||[]).slice().sort(function(a,b){return (a.urutan||0)-(b.urutan||0)}).map(function(i){
+        var need=+i.jumlah||0,used=i.kode_item?(byKode[i.kode_item]||0):0,n=nm(i.nama_material);
+        if(used<need&&pool[n]>0){var t=Math.min(need-used,pool[n]);used+=t;pool[n]-=t}
+        return {i:i,need:need,used:used,pct:need>0?Math.min(used/need,1)*100:0,lebih:need>0&&used>need};
+      });
+      var tb=items.reduce(function(a,x){return a+(+x.i.total_biaya||0)},0),pct=0;
+      if(items.length){
+        if(mode==='biaya'&&tb>0)pct=items.reduce(function(a,x){return a+x.pct*(+x.i.total_biaya||0)},0)/tb;
+        else pct=items.reduce(function(a,x){return a+x.pct},0)/items.length;
+      }
+      return {p:p,items:items,pct:pct,biaya:tb};
+    });
+    var sisa=0;Object.keys(pool).forEach(function(k){if(pool[k]>0)sisa++});
+    return sisa;
+  }
+
+  function render(){
+    var sisa=hitung(),q=$('q').value.trim().toLowerCase(),fs=$('fSt').value,mode=$('fBobot').value;
+    /* Progres keseluruhan proyek: gabungan semua kegiatan sesuai bobot */
+    var tot=0,tb=HASIL.reduce(function(a,h){return a+h.biaya},0);
+    if(HASIL.length)tot=(mode==='biaya'&&tb>0)?HASIL.reduce(function(a,h){return a+h.pct*h.biaya},0)/tb:HASIL.reduce(function(a,h){return a+h.pct},0)/HASIL.length;
+    var rg=$('ring');rg.style.setProperty('--p',tot);rg.style.setProperty('--c',warna(tot));$('ringT').textContent=pc(tot);
+    $('sK').textContent=HASIL.length;
+    $('sB').textContent=HASIL.filter(function(h){return status(h.pct)===1}).length;
+    $('sS').textContent=HASIL.filter(function(h){return status(h.pct)===2}).length;
+    $('note').textContent=sisa?sisa+' jenis material keluar dari stok tetapi tidak ditemukan di RAB kegiatan mana pun, sehingga tidak dihitung.':'';
+    var list=HASIL.filter(function(h){
+      if(fs!==''&&status(h.pct)!==+fs)return false;
+      return !q||(h.p.kode_pekerjaan+' '+h.p.nama_pekerjaan+' '+h.items.map(function(x){return x.i.nama_material}).join(' ')).toLowerCase().indexOf(q)>-1});
+    $('list').innerHTML=list.length?list.map(function(h){
+      var p=h.p,s=status(h.pct),c=warna(h.pct),done=h.items.filter(function(x){return x.pct>=100}).length;
+      return '<details class="k"><summary><div class="kt"><b>'+esc(p.nama_pekerjaan)+'</b><small>'+esc(p.kode_pekerjaan||'—')+(p.durasi!=null?' · '+qty(p.durasi)+' '+esc(p.durasi_satuan||''):'')+'</small></div>'
+        +'<div class="pct" style="color:'+c+'">'+pc(h.pct)+'</div>'
+        +'<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(h.pct)+'"><i style="width:'+h.pct+'%;--c:'+c+'"></i></div>'
+        +'<div class="meta"><span class="sd '+ST[s][0]+'">'+ST[s][1]+'</span><span>'+done+' dari '+h.items.length+' item material tuntas</span></div></summary>'
+        +'<div class="its">'+(h.items.length?h.items.map(function(x){var i=x.i,sat=esc(i.satuan||''),pp=x.pct,sisa=Math.max(x.need-x.used,0),c2=x.lebih?'#e0840a':warna(pp);
+          return '<div class="it"><div class="pie" role="img" aria-label="'+esc(i.nama_material)+': terpakai '+pc(pp)+' dari kebutuhan" style="--p:'+pp+';--c:'+c2+'"></div>'
+            +'<div class="ib"><b>'+esc(i.nama_material)+'</b>'+(i.kode_item?'<small>'+esc(i.kode_item)+'</small>':'')
+            +'<div class="lg"><span><i style="background:'+c2+'"></i>Terpakai '+qty(x.used)+' '+sat+' ('+pc(pp)+')'+(x.lebih?' · melebihi RAB':'')+'</span>'
+            +'<span><i style="background:#d1d1d6"></i>Sisa '+qty(sisa)+' '+sat+' ('+(x.need>0?pc(100-pp):'0%')+')</span></div>'
+            +'<small>Kebutuhan RAB: '+qty(x.need)+' '+sat+'</small></div></div>'}).join('')
+          :'<div class="empty">Kegiatan ini belum punya item material di RAB.</div>')
+        +'</div></details>'}).join('')
+      :'<div class="empty">'+(HASIL.length?'Tidak ada kegiatan yang cocok.':'Belum ada kegiatan. Tambahkan pekerjaan di Analisis Kebutuhan Material &amp; RAB.')+'</div>';
+  }
+
+  async function loadIdent(){
+    $('hProg').textContent='Progres proyek';
+    if(!window.sb)return;
+    try{var r=await window.sb.from(T_ID).select('*').order('created_at',{ascending:true}).limit(1).maybeSingle();
+      if(r.error||!r.data)return;
+      var d=r.data;$('hProg').textContent=d.nama_program||'Progres proyek';
+      $('hGiat').textContent=[d.nama_kegiatan,d.nama_sekolah,d.tahun?'TA '+d.tahun:''].filter(Boolean).join(' · ');
+    }catch(e){}
+  }
+  async function load(){
+    if(!window.sb){$('list').innerHTML='<div class="empty">Koneksi Supabase belum aktif. Periksa config.js.</div>';return}
+    $('bRef').disabled=true;
+    try{
+      var a=await window.sb.from(T_P).select('*, rab_item_material(*)').order('created_at',{ascending:true});
+      if(a.error)throw a.error;
+      var b=await window.sb.from(T_BM).select('*').order('tanggal',{ascending:true});
+      if(b.error)throw b.error;
+      PK=a.data||[];BM=b.data||[];render();
+    }catch(er){
+      PK=[];BM=[];render();
+      toast(missing(er)?'Tabel rab_pekerjaan / buku_material belum ada di Supabase.':'Gagal memuat data: '+(er.message||er));
+    }finally{$('bRef').disabled=false}
+  }
+  $('q').addEventListener('input',render);$('fSt').addEventListener('change',render);
+  $('fBobot').addEventListener('change',render);$('bRef').addEventListener('click',load);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+  loadIdent();load();
+})();
+</script>
+</body>
+</html>

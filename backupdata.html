@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Backup Data — RevitBook</title>
+<link rel="icon" type="image/png" href="logo.png">
+<style>
+:root{
+  color-scheme:light;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --text:#1d1d1f;--muted:#6e6e73;--accent:#0a7aff;--green:#1fa23c;--orange:#e0840a;--red:#e0372c;
+  --card:rgba(255,255,255,.88);--line:rgba(0,0,0,.1);--bar:rgba(255,255,255,.6);--track:rgba(120,120,128,.16);
+  --wall:linear-gradient(135deg,#9cbcff 0%,#c4b0fb 40%,#f9c4de 72%,#fde3bd 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden}
+body{font-family:var(--font);color:var(--text);background:var(--wall) fixed;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+[hidden]{display:none!important}
+
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:8px 20px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--bar);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-bottom:.5px solid var(--line);view-transition-name:pt-nav}
+.logo{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#ff7a8a,#e11d48);box-shadow:0 3px 8px rgba(225,29,72,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.logo svg{width:20px;height:20px}
+.nm b{display:block;font-size:14px;letter-spacing:-.01em;line-height:1.2}.nm small{display:block;font-size:11px;color:var(--muted)}
+.sp{flex:1}
+.acct{display:flex;align-items:center;gap:10px;padding:4px 6px 4px 12px;border-radius:99px;background:var(--track);min-width:0}
+.acct div{text-align:right;line-height:1.2;min-width:0}
+.acct b{display:block;font-size:13px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acct small{font-size:11px;color:var(--muted)}
+.avatar{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(160deg,#4da3ff,#7c3aed);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+.wrap{padding:22px min(150px,12vw)}
+h1{font-size:26px;letter-spacing:-.02em;line-height:1.2}
+.lead{color:var(--muted);font-size:14px;margin:4px 0 18px}
+.panel{background:var(--card);border-radius:18px;box-shadow:0 0 0 .5px var(--line);overflow:hidden;margin-bottom:16px}
+
+.hero{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:30px 20px}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:0 34px;border-radius:18px;font-size:18px;font-weight:700;color:#fff;background:linear-gradient(160deg,#4da3ff,#0a5fe0);box-shadow:0 10px 24px rgba(10,98,224,.35),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .15s,filter .15s}
+.big svg{width:26px;height:26px}
+.big:hover{filter:brightness(1.07);transform:translateY(-2px)}.big:active{transform:scale(.98)}
+.big:disabled{opacity:.65;cursor:progress;transform:none;filter:none}
+.hero p{font-size:13px;color:var(--muted);max-width:480px}
+
+.prog{width:min(520px,100%)}
+.pbar{height:12px;border-radius:99px;background:var(--track);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#4da3ff,#0a5fe0);transition:width .25s}
+.pmsg{font-size:13px;margin-top:8px;color:var(--text);font-variant-numeric:tabular-nums}
+
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px}
+.sum div{background:rgba(120,120,128,.08);border-radius:14px;padding:12px 14px}
+.sum small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.sum b{display:block;font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.msg{margin:0 16px 14px;padding:10px 14px;border-radius:12px;font-size:13px}
+.msg.ok{background:rgba(31,162,60,.14);color:#18802f}.msg.err{background:rgba(224,55,44,.13);color:#b72a20}.msg.warn{background:rgba(224,132,10,.15);color:#a85f00}
+
+.tw{overflow-x:auto;padding:0 8px 8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 12px;text-align:left;border-bottom:.5px solid var(--line)}
+th{font-size:12px;color:var(--muted);font-weight:700;background:rgba(120,120,128,.08)}
+.r{text-align:right;font-variant-numeric:tabular-nums}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:rgba(120,120,128,.16);color:#555}
+.st.ok{background:rgba(31,162,60,.15);color:#18802f}.st.gagal{background:rgba(224,55,44,.15);color:#b72a20}.st.ant{background:rgba(10,122,255,.14);color:#0a5fc4}
+.inote{font-size:12px;color:var(--muted);padding:0 4px}
+
+.ghost{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border-radius:12px;font-size:14px;font-weight:600;background:var(--track);color:var(--text);transition:background .15s,transform .15s}
+.ghost:hover{background:rgba(120,120,128,.26)}.ghost:active{transform:scale(.97)}
+
+.danger{padding:18px 20px;box-shadow:0 0 0 1px rgba(224,55,44,.35)}
+.danger h2{font-size:16px;color:var(--red);letter-spacing:-.01em}
+.danger p{font-size:13px;color:var(--muted);margin:4px 0 12px}
+.red{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 20px;border-radius:12px;font-size:14px;font-weight:700;color:#fff;background:var(--red);transition:filter .15s,transform .15s}
+.red:hover{filter:brightness(1.08)}.red:active{transform:scale(.97)}
+.red:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+.hp{font-size:13px;margin-top:10px;font-variant-numeric:tabular-nums}
+.ovl{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.dlg{width:min(420px,100%);background:#fff;border-radius:18px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.dlg h2{font-size:18px;letter-spacing:-.01em;color:var(--red)}
+.dlg p{font-size:13px;color:var(--muted);margin:6px 0 12px}
+.dlg input{width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:0;font:inherit;background:var(--track);color:var(--text)}
+.dlg input:focus{outline:3px solid var(--accent)}
+.dlg .pe{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:13px;background:rgba(224,55,44,.13);color:#b72a20}
+.dlg .row{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+.dock{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:center;padding:0 12px;pointer-events:none;view-transition-name:pt-dock}
+.dock nav{--text:#f5f5f7;--track:rgba(255,255,255,.16);color:var(--text);display:flex;justify-content:center;gap:6px;padding:8px 12px;max-width:100%;pointer-events:auto;background:rgba(24,24,30,.9);backdrop-filter:saturate(160%) blur(20px);-webkit-backdrop-filter:saturate(160%) blur(20px);border:.5px solid rgba(255,255,255,.16);border-radius:32px;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)}
+.d{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:92px;max-width:104px;padding:8px 6px;border-radius:16px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;transition:background .15s,transform .15s}
+.d:hover{background:var(--track);transform:translateY(-3px)}
+.d .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.35)}
+.d .ic svg{width:21px;height:21px}
+@view-transition{navigation:auto}
+@media(max-width:720px){.wrap{padding:18px 14px}.sum{grid-template-columns:1fr}.d{min-width:70px;max-width:none;font-size:11px}}
+@media(max-width:520px){.acct div{display:none}.acct{padding:3px}.nav{padding-left:12px;padding-right:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg></span>
+  <span class="nm"><b>Backup Data</b><small>Cadangkan seluruh tabel Supabase</small></span>
+  <span class="sp"></span>
+  <div class="acct" aria-label="Akun masuk">
+    <div><b id="acName">Kepala Sekolah</b><small id="acRole">Kepala Sekolah</small></div>
+    <span class="avatar" id="acAva">KS</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Backup Data</h1>
+  <p class="lead">Satu klik untuk menyimpan semua tabel di Supabase ke satu file ZIP berisi JSON dan CSV tiap tabel.</p>
+
+  <section class="panel hero" aria-label="Backup">
+    <button class="big" type="button" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span id="goT">Backup Semua Data</span></button>
+    <button class="ghost" type="button" id="reset" hidden>Reset</button>
+    <div class="prog" id="prog" hidden>
+      <div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pb"><i id="pf"></i></div>
+      <div class="pmsg" id="pm" role="status" aria-live="polite"></div>
+    </div>
+    <p>File ZIP akan terunduh otomatis setelah selesai. Simpan di tempat aman: berkas ini bisa berisi data sekolah yang sensitif.</p>
+  </section>
+
+  <section class="panel" id="hasil" hidden aria-label="Hasil backup">
+    <div class="sum">
+      <div><small>Tabel tersimpan</small><b id="sT">0</b></div>
+      <div><small>Total baris</small><b id="sB">0</b></div>
+      <div><small>File</small><b id="sF">—</b></div>
+    </div>
+    <div class="msg" id="mm" hidden></div>
+    <div class="tw"><table aria-label="Daftar tabel yang dibackup">
+      <thead><tr><th>Tabel</th><th class="r">Baris</th><th>Status</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+  </section>
+  <section class="panel danger" aria-label="Hapus semua data">
+    <h2>Hapus Semua Data</h2>
+    <p>Mengosongkan seluruh tabel di Supabase kecuali <b>identitas_program</b> (supaya Anda tetap bisa login). Tidak bisa dibatalkan, dan baru aktif setelah backup di halaman ini berhasil tanpa tabel gagal. Konfirmasi memakai password kepala sekolah.</p>
+    <button class="red" type="button" id="hapus" disabled>Hapus Semua Data…</button>
+    <div class="hp" id="hp" role="status" aria-live="polite"></div>
+    <div class="msg" id="hm" hidden style="margin:12px 0 0"></div>
+    <div class="tw" id="hw" hidden style="padding:8px 0 0"><table aria-label="Hasil penghapusan">
+      <thead><tr><th>Tabel</th><th>Status</th></tr></thead>
+      <tbody id="ht"></tbody>
+    </table></div>
+  </section>
+  <p class="inote">Data yang tersimpan mengikuti hak akses (RLS) Supabase. Tabel yang tidak ada akan dilewati dan dicatat di manifest.json di dalam ZIP.</p>
+</main>
+
+<div class="ovl" id="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <div class="dlg">
+    <h2 id="ovT">Konfirmasi hapus semua data</h2>
+    <p>Semua tabel kecuali identitas_program akan dikosongkan dan tidak bisa dikembalikan selain dari file ZIP backup. Masukkan password kepala sekolah (yang diatur di halaman Identitas Sekolah) untuk melanjutkan.</p>
+    <input type="password" id="pw" autocomplete="off" maxlength="72" placeholder="Password kepala sekolah" aria-label="Password kepala sekolah">
+    <div class="pe" id="pe" hidden role="alert"></div>
+    <div class="row"><button class="ghost" type="button" id="pwBatal">Batal</button><button class="red" type="button" id="pwOk">Hapus Sekarang</button></div>
+  </div>
+</div>
+
+<div class="dock">
+  <nav aria-label="Menu halaman">
+    <a class="d" href="adminutama.html"><span class="ic" style="background:linear-gradient(160deg,#4da3ff,#0a5fe0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></span>Beranda</a>
+  </nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="config.js"></script>
+<script src="navbar-sekolah.js"></script>
+<script src="navbar-kepsek.js"></script>
+<script src="backup-semua.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},busy=false,rows={},siapHapus=false,salah=0,menghapus=false;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function ukuran(b){return b>=1048576?(b/1048576).toLocaleString('id-ID',{maximumFractionDigits:2})+' MB':Math.max(1,Math.round(b/1024)).toLocaleString('id-ID')+' KB'}
+  function bar(p){var v=Math.max(0,Math.min(100,p));$('pf').style.width=v+'%';$('pb').setAttribute('aria-valuenow',Math.round(v))}
+  function baris(h,ant){
+    var cls=ant?'ant':h.status==='ok'?'ok':h.status==='gagal'?'gagal':'';
+    var txt=ant?'Mengambil…':h.status==='ok'?'Tersimpan':h.status==='gagal'?'Gagal'+(h.pesan?': '+h.pesan:''):'Dilewati (tidak ada)';
+    return '<tr><td>'+esc(h.tabel)+'</td><td class="r">'+(ant?'…':Number(h.baris||0).toLocaleString('id-ID'))+'</td><td><span class="st '+cls+'">'+esc(txt)+'</span></td></tr>'}
+  function gambar(){$('tb').innerHTML=Object.keys(rows).map(function(k){return baris(rows[k].h,rows[k].ant)}).join('')}
+
+  function lapor(p){
+    $('pm').textContent=p.pesan||'';
+    if(p.tahap==='cari')bar(2);
+    if(p.tahap==='ambil'){rows[p.tabel]={h:{tabel:p.tabel},ant:true};bar(5+p.i/p.n*85);gambar()}
+    if(p.tahap==='selesai-tabel'){rows[p.tabel]={h:p.hasil,ant:false};bar(5+p.i/p.n*85);gambar()}
+    if(p.tahap==='zip')bar(95);
+    if(p.tahap==='selesai')bar(100);
+  }
+  function reset(){
+    if(busy)return;
+    rows={};
+    $('prog').hidden=true;$('hasil').hidden=true;$('mm').hidden=true;$('reset').hidden=true;
+    $('tb').innerHTML='';$('pm').textContent='';
+    $('sT').textContent='0';$('sB').textContent='0';$('sF').textContent='—';
+    bar(0);$('go').focus();
+  }
+  $('reset').addEventListener('click',reset);
+  $('go').addEventListener('click',async function(){
+    if(busy||menghapus)return;busy=true;rows={};siapHapus=false;$('hapus').disabled=true;
+    $('reset').hidden=true;
+    $('go').disabled=true;$('goT').textContent='Sedang membackup…';
+    $('prog').hidden=false;$('hasil').hidden=false;$('mm').hidden=true;
+    $('sT').textContent='0';$('sB').textContent='0';$('sF').textContent='—';$('tb').innerHTML='';bar(0);
+    try{
+      var r=await BackupSemua.jalankan(lapor);
+      var ok=r.tabel.filter(function(x){return x.status==='ok'}),gg=r.tabel.filter(function(x){return x.status==='gagal'}),hl=r.tabel.filter(function(x){return x.status==='tidak ada'});
+      $('sT').textContent=ok.length;$('sB').textContent=r.total_baris.toLocaleString('id-ID');$('sF').textContent=ukuran(r.ukuran);
+      var m=$('mm');m.hidden=false;
+      if(gg.length){m.className='msg warn';m.textContent='Backup selesai ('+r.nama_file+'), tetapi '+gg.length+' tabel gagal diambil: '+gg.map(function(x){return x.tabel}).join(', ')+'. Cek hak akses (RLS) tabel tersebut.'}
+      else{m.className='msg ok';m.textContent='Backup selesai dan file '+r.nama_file+' sudah diunduh.'+(hl.length?' '+hl.length+' tabel tidak ada di Supabase dan dilewati.':'')}
+      $('pm').textContent='Selesai.';
+      if(!gg.length){siapHapus=true;$('hapus').disabled=false;$('hp').textContent=''}
+    }catch(er){
+      var m2=$('mm');m2.hidden=false;m2.className='msg err';m2.textContent='Backup gagal: '+(er.message||er);
+      $('pm').textContent='';bar(0);
+    }finally{busy=false;$('go').disabled=false;$('goT').textContent='Backup Semua Data';$('reset').hidden=false}
+  });
+
+  /* ===== Hapus semua data (dikonfirmasi password kepala sekolah) ===== */
+  function dlg(buka){
+    $('ovl').hidden=!buka;
+    if(buka){$('pw').value='';$('pe').hidden=true;$('pwOk').disabled=false;setTimeout(function(){$('pw').focus()},30)}
+    else $('hapus').focus()}
+  function pesanPw(t){var e=$('pe');e.textContent=t;e.hidden=!t}
+  async function passwordKepsek(){
+    var tb=(window.APP_CONFIG&&APP_CONFIG.TABEL&&APP_CONFIG.TABEL.identitas_program)||'identitas_program';
+    var r=await window.sb.from(tb).select('password').order('created_at',{ascending:true}).limit(1).maybeSingle();
+    if(r.error)throw r.error;
+    if(!r.data||!r.data.password)throw new Error('Password kepala sekolah belum diatur di halaman Identitas Sekolah.');
+    return String(r.data.password)}
+  $('hapus').addEventListener('click',function(){if(!siapHapus||busy||menghapus)return;dlg(true)});
+  $('pwBatal').addEventListener('click',function(){if(!menghapus)dlg(false)});
+  $('ovl').addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!menghapus)dlg(false);
+    if(e.key==='Enter'&&e.target.id==='pw')$('pwOk').click()});
+  $('pwOk').addEventListener('click',async function(){
+    if(menghapus||!siapHapus)return;
+    var pw=$('pw').value;
+    if(!pw){pesanPw('Password wajib diisi.');return}
+    if(salah>=5){pesanPw('Terlalu banyak percobaan salah. Muat ulang halaman untuk mencoba lagi.');return}
+    if(!window.sb){pesanPw('Koneksi Supabase belum aktif. Periksa config.js.');return}
+    menghapus=true;$('pwOk').disabled=true;pesanPw('');
+    try{
+      var asli=await passwordKepsek();
+      if(pw!==asli){salah++;pesanPw('Password salah.'+(salah>=5?' Percobaan habis, muat ulang halaman.':' Sisa percobaan: '+(5-salah)+'.'));menghapus=false;$('pwOk').disabled=salah>=5;return}
+    }catch(er){pesanPw('Gagal memeriksa password: '+(er.message||er));menghapus=false;$('pwOk').disabled=false;return}
+    dlg(false);
+    $('hapus').disabled=true;$('hm').hidden=true;$('hw').hidden=true;$('ht').innerHTML='';$('reset').disabled=true;
+    try{
+      var r=await BackupSemua.reset(function(p){$('hp').textContent=p.pesan||''},{});
+      $('ht').innerHTML=r.tabel.map(function(h){
+        var cls=h.status==='ok'?'ok':h.status==='gagal'?'gagal':'';
+        var txt=h.status==='ok'?'Dikosongkan':h.status==='gagal'?'Gagal'+(h.pesan?': '+h.pesan:''):'Dilewati (tidak ada)';
+        return '<tr><td>'+esc(h.tabel)+'</td><td><span class="st '+cls+'">'+esc(txt)+'</span></td></tr>'}).join('');
+      $('hw').hidden=false;
+      var m=$('hm');m.hidden=false;
+      if(r.bermasalah){m.className='msg warn';m.textContent=r.bermasalah+' tabel belum kosong. Kemungkinan hak akses (RLS) Supabase belum mengizinkan DELETE untuk tabel tersebut.'}
+      else{m.className='msg ok';m.textContent='Semua tabel sudah dikosongkan (identitas_program dipertahankan). Untuk menghapus lagi, lakukan backup baru terlebih dahulu.'}
+      $('hp').textContent='Selesai.';siapHapus=false;
+    }catch(er2){
+      var m2=$('hm');m2.hidden=false;m2.className='msg err';m2.textContent='Penghapusan gagal: '+(er2.message||er2);$('hp').textContent='';
+      $('hapus').disabled=!siapHapus;
+    }finally{menghapus=false;$('reset').disabled=false}
+  });
+})();
+</script>
+</body>
+</html>
