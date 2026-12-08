@@ -12,8 +12,8 @@
 (function () {
   'use strict';
 
-  var RAW_URL = 'https://zfwvkkgkkywgaqwoggtp.supabase.co/rest/v1/';
-  var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpmd3Zra2dra3l3Z2Fxd29nZ3RwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTczMTksImV4cCI6MjExMTA5MzMxOX0.YI86UUf0NsIMoX2dn_yPdYglfqIs1xIxB4FkSIE1kwA';
+  var RAW_URL = 'https://kifnybppkujcrzbwqiuk.supabase.co/rest/v1/';
+  var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpZm55YnBwa3VqY3J6YndxaXVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjE1ODAsImV4cCI6MjExMjE5NzU4MH0.uyn-40biPRbNq_sl7QaqLlGzCnPB12s1t8YXwkK3bIo';
 
   /* supabase-js butuh URL dasar proyek, tanpa akhiran /rest/v1/ */
   var BASE_URL = RAW_URL.replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
