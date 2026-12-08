@@ -437,7 +437,7 @@ dialog{--text:#1d1d1f;--muted:#6e6e73;--accent:#0a7aff;--accent-2:#0062d6;--line
   /* ===== Login =====
      Bendahara  -> validasi ke tabel admin_bendahara (kolom username & password),
                    jika cocok buka adminbendahara.html.
-     Admin Utama -> Edge Function admin-login: username & password (identitas_program) lalu token
+     Admin Utama -> Edge Function admin-login: username & password (tabel admin_users) lalu token
                    Google Authenticator; jika benar simpan token sesi dan buka adminutama.html.
      Koneksi Supabase (window.sb) berasal dari config.js, sama seperti pengaturan-admin.html. */
   var CFG=window.APP_CONFIG||{};
