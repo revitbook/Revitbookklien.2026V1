@@ -89,6 +89,8 @@ input.bad,textarea.bad{box-shadow:0 0 0 2px var(--red)}
 .btn:active{transform:scale(.97)}
 .btn.pri{color:#fff;background:linear-gradient(160deg,#4da3ff,#0a5fe0);box-shadow:0 4px 12px rgba(10,98,224,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .btn.pri:hover{background:linear-gradient(160deg,#5aaaff,#0a6af0)}
+.btn.pri.ok{background:linear-gradient(160deg,#4cd964,#1f9d3a);box-shadow:0 4px 12px rgba(31,157,58,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.pri.ok:hover{background:linear-gradient(160deg,#5ee077,#24ad42)}
 .btn.red{color:var(--red)}
 .btn[disabled]{opacity:.55;pointer-events:none}
 .btn svg{width:17px;height:17px}
@@ -158,8 +160,9 @@ input.bad,textarea.bad{box-shadow:0 0 0 2px var(--red)}
       <div class="fields" id="form">
         <div class="f">
           <label for="kode_id">Kode ID <i>*</i></label>
-          <input type="text" id="kode_id" maxlength="40" placeholder="Contoh: RVT-2026-001" autocomplete="off">
-          <span class="err" data-for="kode_id">Kode ID wajib diisi.</span>
+          <input type="text" id="kode_id" maxlength="40" placeholder="Terisi otomatis setelah NPSN diisi" autocomplete="off" readonly>
+          <span class="hint">Format Revit-NPSN.5 angka acak, contoh Revit-10600123.48213.</span>
+          <span class="err" data-for="kode_id">Isi NPSN dulu, Kode ID terisi otomatis.</span>
         </div>
         <div class="f">
           <label for="tahun">Tahun <i>*</i></label>
@@ -262,6 +265,10 @@ input.bad,textarea.bad{box-shadow:0 0 0 2px var(--red)}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
           <span id="saveTxt">Simpan</span>
         </button>
+        <button class="btn pri" type="button" id="btnSinkron">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>
+          <span id="sinkronTxt">Sinkron Dinas</span>
+        </button>
       </div>
     </section>
 
@@ -327,6 +334,9 @@ input.bad,textarea.bad{box-shadow:0 0 0 2px var(--red)}
   var CFG = window.APP_CONFIG || {};
   var BUCKET = CFG.BUCKET || 'aset';
   var TABEL  = (CFG.TABEL && CFG.TABEL.identitas_program) || 'identitas_program';
+  /* Tujuan Sinkron Dinas */
+  var DINAS_URL = 'https://fqdqujqxikchsoupirno.supabase.co';
+  var DINAS_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxZHF1anF4aWtjaHNvdXBpcm5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNDcwMDAsImV4cCI6MjExMTkyMzAwMH0.AUyYILoImStr9Lj1LVyQ4iOFczO7XFsqkdVmet_7D8I';
   var MAX_BYTES = 2 * 1024 * 1024;
   var TIPE_OK = ['image/png','image/jpeg','image/webp','image/svg+xml'];
 
@@ -444,6 +454,25 @@ input.bad,textarea.bad{box-shadow:0 0 0 2px var(--red)}
     document.querySelectorAll('.err[data-for]').forEach(function(e){ e.classList.remove('on'); });
     $('meta').textContent = row.updated_at ? 'Terakhir diperbarui: ' + new Date(row.updated_at).toLocaleString('id-ID', {dateStyle:'long', timeStyle:'short'}) : '';
     setNavbar();
+    autoKode(false);
+  }
+  /* Kode ID otomatis: Revit-NPSN.5 angka acak. Dibuat bila kosong, atau bila format Revit-... tidak cocok lagi dengan NPSN.
+     Kode ID lama dengan format lain dibiarkan agar data yang sudah ada tidak berubah. */
+  async function kodeUnik(npsn){
+    var k = '';
+    for (var i = 0; i < 8; i++){
+      k = 'Revit-' + npsn + '.' + String(Math.floor(Math.random() * 100000)).padStart(5, '0');
+      if (!sb) return k;
+      var r = await sb.from(TABEL).select('id').eq('kode_id', k).limit(1);
+      if (r.error || !r.data || !r.data.length) return k;
+    }
+    return k;
+  }
+  async function autoKode(paksa){
+    var n = $('npsn').value.replace(/\D/g, ''), cur = $('kode_id').value;
+    if (!n){ if (!state.id || /^Revit-/.test(cur)) $('kode_id').value = ''; return; }
+    var cocok = cur.indexOf('Revit-' + n + '.') === 0 && /\.\d{5}$/.test(cur);
+    if (paksa || !cur || (/^Revit-/.test(cur) && !cocok)) $('kode_id').value = await kodeUnik(n);
   }
   function read(){
     var o = {};
@@ -474,7 +503,7 @@ input.bad,textarea.bad{box-shadow:0 0 0 2px var(--red)}
   }
   FIELDS.forEach(function(k){ $(k).addEventListener('input', function(){
     this.classList.remove('bad'); var e = document.querySelector('.err[data-for="' + k + '"]'); if (e) e.classList.remove('on');
-    if (k === 'npsn') this.value = this.value.replace(/\D/g, '').slice(0, 8);
+    if (k === 'npsn'){ this.value = this.value.replace(/\D/g, '').slice(0, 8); if (this.value.length === 8) autoKode(false); else if (!state.id) $('kode_id').value = ''; }
     if (k === 'kode_pos') this.value = this.value.replace(/\D/g, '').slice(0, 5);
     if (k === 'nip_kepsek') this.value = this.value.replace(/\D/g, '').slice(0, 18);
     if (k === 'nama_sekolah' || k === 'nama_program') setNavbar();
@@ -488,6 +517,25 @@ input.bad,textarea.bad{box-shadow:0 0 0 2px var(--red)}
     this.setAttribute('aria-pressed', show ? 'true' : 'false');
   });
   /* ---------- Supabase ---------- */
+  var dinasClient = null;
+  function getDinas(){
+    if (!dinasClient && window.supabase && typeof window.supabase.createClient === 'function') dinasClient = window.supabase.createClient(DINAS_URL, DINAS_KEY);
+    return dinasClient;
+  }
+  function setSinkronOk(on){
+    var b = $('btnSinkron'); b.classList.toggle('ok', !!on);
+    b.title = on ? 'Data sudah tersimpan di Dinas (NPSN cocok)' : '';
+  }
+  /* Cek apakah NPSN sudah ada di tabel Dinas -> tombol hijau */
+  async function cekSinkron(){
+    setSinkronOk(false);
+    var npsn = state.saved && state.saved.npsn, c = getDinas();
+    if (!npsn || !c) return;
+    try{
+      var r = await c.from('identitas_program_dinas').select('npsn').eq('npsn', npsn).limit(1);
+      if (!r.error && r.data && r.data.length) setSinkronOk(true);
+    }catch(e){ /* abaikan: tombol tetap biru */ }
+  }
   async function load(){
     if (!sb){ $('banner').classList.add('on'); setStatus('Belum terhubung'); fill(null); return; }
     var r = await sb.from(TABEL).select('*').order('created_at', {ascending:true}).limit(1).maybeSingle();
@@ -495,7 +543,7 @@ input.bad,textarea.bad{box-shadow:0 0 0 2px var(--red)}
       setStatus('Gagal memuat'); fill(null);
       toast('Gagal memuat data: ' + r.error.message, 'no'); return;
     }
-    if (r.data){ state.saved = r.data; fill(r.data); setStatus('Data tersimpan'); }
+    if (r.data){ state.saved = r.data; fill(r.data); setStatus('Data tersimpan'); cekSinkron(); }
     else { state.saved = null; fill(null); setStatus('Belum ada data'); }
   }
 
@@ -505,6 +553,7 @@ input.bad,textarea.bad{box-shadow:0 0 0 2px var(--red)}
   }
   async function save(){
     if (!sb){ toast('Koneksi Supabase belum aktif. Periksa config.js.', 'no'); return; }
+    await autoKode(false);
     var o = read(); if (!validate(o)) return;
     var btn = $('btnSave'); btn.disabled = true; $('saveTxt').textContent = 'Menyimpan…';
     var uploadedPath = null, uploadedFoto = null;
@@ -556,7 +605,7 @@ input.bad,textarea.bad{box-shadow:0 0 0 2px var(--red)}
       uploadedPath = null; uploadedFoto = null; // DB sukses, jangan dibersihkan
       if (oldPath) await sb.storage.from(BUCKET).remove([oldPath]); // hapus logo lama (abaikan galat)
       if (oldFoto) await sb.storage.from(BUCKET).remove([oldFoto]); // hapus foto lama (abaikan galat)
-      state.saved = r.data; fill(r.data); setStatus('Data tersimpan');
+      state.saved = r.data; fill(r.data); setStatus('Data tersimpan'); cekSinkron();
       toast('Identitas program berhasil disimpan.', 'ok');
     }catch(e){
       if (uploadedPath) await sb.storage.from(BUCKET).remove([uploadedPath]); // rollback file yatim
@@ -568,6 +617,53 @@ input.bad,textarea.bad{box-shadow:0 0 0 2px var(--red)}
   }
 
   $('btnSave').addEventListener('click', save);
+  $('btnSinkron').addEventListener('click', async function(){
+    var b = this;
+    if (!state.id){ toast('Simpan data terlebih dahulu sebelum sinkron ke Dinas.', 'no'); return; }
+    b.disabled = true; $('sinkronTxt').textContent = 'Menyinkronkan…';
+    try{
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') throw new Error('Library supabase-js belum dimuat.');
+      var dinas = getDinas();
+      var d = state.saved || {};
+      var row = {
+        kode_id:d.kode_id, nama_program:d.nama_program, nama_kegiatan:d.nama_kegiatan, tahun:d.tahun,
+        sumber_anggaran:d.sumber_anggaran, nama_sekolah:d.nama_sekolah, npsn:d.npsn,
+        alamat_jalan:d.alamat_jalan, desa_kelurahan:d.desa_kelurahan, kecamatan:d.kecamatan,
+        kabupaten:d.kabupaten, provinsi:d.provinsi, kode_pos:d.kode_pos, alamat_lengkap:d.alamat_lengkap,
+        email:d.email, telepon:d.telepon, logo_url:d.logo_url, logo_path:d.logo_path,
+        nama_kepsek:d.nama_kepsek, nip_kepsek:d.nip_kepsek,
+        foto_kepsek_url:d.foto_kepsek_url, foto_kepsek_path:d.foto_kepsek_path,
+        url: CFG.SUPABASE_URL,        // dari config.js
+        anon_public: CFG.SUPABASE_KEY // dari config.js
+      };
+      var TB = 'identitas_program_dinas';
+      var ex = await dinas.from(TB).select('*').eq('npsn', row.npsn).limit(1);
+      if (ex.error) throw new Error('Cek data Dinas gagal: ' + ex.error.message);
+      var lama = ex.data && ex.data[0];
+      if (lama){
+        var norm = function(v){ return v == null ? '' : String(v); };
+        var sama = Object.keys(row).every(function(k){ return norm(row[k]) === norm(lama[k]); });
+        if (sama){
+          setSinkronOk(true);
+          toast('Anda sudah melakukan sinkronisasi Dinas, Anda tidak perlu sinkron kembali.', 'ok');
+          return;
+        }
+        var u = await dinas.from(TB).update(row).eq('id', lama.id).select().single();
+        if (u.error) throw new Error('Sinkron gagal: ' + u.error.message);
+        setSinkronOk(true);
+        toast('Data Dinas berhasil diperbarui.', 'ok');
+      } else {
+        var r = await dinas.from(TB).upsert(row, { onConflict:'kode_id' }).select().single();
+        if (r.error) throw new Error('Sinkron gagal: ' + r.error.message);
+        setSinkronOk(true);
+        toast('Data berhasil disinkronkan ke Dinas.', 'ok');
+      }
+    }catch(e){
+      toast(e.message || 'Gagal sinkron ke Dinas.', 'no');
+    }finally{
+      b.disabled = false; $('sinkronTxt').textContent = 'Sinkron Dinas';
+    }
+  });
   $('btnReset').addEventListener('click', function(){ fill(state.saved); toast('Perubahan dibatalkan.'); });
   document.addEventListener('keydown', function(e){ if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){ e.preventDefault(); save(); } });
 
